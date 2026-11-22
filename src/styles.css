@@ -1,0 +1,197 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+
+:root {
+  color-scheme: light;
+  --bg: #f4f5f0;
+  --paper: #fff;
+  --ink: #1b302c;
+  --muted: #52645f;
+  --primary: #123d38;
+  --tint: #dcede5;
+  --edge: #d9e2d7;
+  --soft: #eff3eb;
+  --error: #aa332c;
+  --shadow: 0 8px 22px #123d3810;
+  --ion-font-family: Roboto, system-ui, -apple-system, sans-serif;
+  --ion-background-color: var(--bg);
+  --ion-text-color: var(--ink);
+  --ion-color-primary: var(--primary);
+}
+:root.ion-palette-dark {
+  color-scheme: dark;
+  --bg: #101b19;
+  --paper: #1b2925;
+  --ink: #e6ebdf;
+  --muted: #b4c4bb;
+  --primary: #a6daca;
+  --tint: #254a42;
+  --edge: #364c41;
+  --soft: #26382f;
+  --error: #ffb4a9;
+  --shadow: 0 8px 22px #0003;
+}
+* { box-sizing: border-box; }
+body { color: var(--ink); background: var(--bg); }
+ion-toolbar { --background: var(--bg); --color: var(--ink); --padding-top: 4px; --padding-bottom: 4px; }
+ion-content { --background: var(--bg); }
+.masthead, .page-inner { width: min(100%, 56.25rem); margin-inline: auto; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: .65rem min(1.125rem, 4vw); }
+.brand, .header-actions { display: flex; align-items: center; gap: min(.6rem, 10px); }
+.brand { min-width: 0; }
+.brand > div { min-width: 0; overflow-wrap: anywhere; }
+.header-actions { flex: none; }
+.brand strong { display: block; font-size: .98rem; letter-spacing: -.02em; line-height: 1.15; }
+.edition, .eyebrow { display: block; font-size: .65rem; letter-spacing: .11em; line-height: 1.4; font-weight: 750; color: var(--muted); }
+.edition { margin-top: .15rem; }
+.brand-icon, .icon-control, .row-icon, .avatar { display: grid; place-items: center; flex: none; }
+.brand-icon { width: clamp(40px, 2.75rem, 48px); height: clamp(40px, 2.75rem, 48px); border-radius: .88rem; background: #123d38; color: #e7f3ec; font-size: 1.42rem; }
+.icon-control { appearance: none; width: clamp(44px, 2.75rem, 48px); height: clamp(44px, 2.75rem, 48px); background: var(--paper); color: var(--primary); border: 1px solid var(--edge); border-radius: .88rem; font-size: 1.2rem; text-decoration: none; cursor: pointer; }
+.page-inner { padding: .4rem 1.125rem 1.25rem; }
+.page-heading { margin: .1rem 0 .9rem; }
+.page-heading p, .hero p { margin: 0; }
+h1 { font-size: 2rem; line-height: 1.08; letter-spacing: -.06em; margin: .2rem 0 0; font-weight: 750; }
+h2 { color: var(--ink); font-size: 1rem; line-height: 1.4; font-weight: 740; margin: 1.05rem 0 .55rem; }
+.hero { position: relative; display: flex; align-items: center; gap: .8rem; overflow: hidden; margin: 0; padding: 1.25rem 1rem; border-radius: 1.5rem; background: radial-gradient(ellipse at 95% 2%, #397763, transparent 75%), linear-gradient(115deg,#0d302c,#235f51); color: #fff; box-shadow: 0 8px 20px #123d3824; isolation: isolate; }
+.hero::after { content: ""; position: absolute; z-index: -1; width: 17rem; height: 17rem; right: -7rem; top: -7rem; border-radius: 50%; border: 1px solid #fff3; box-shadow: 0 0 0 1.125rem #ffffff12, 0 0 0 2.3rem #ffffff10, 0 0 0 3.45rem #ffffff0a; transform: rotate(-22deg) scaleX(.78); }
+.hero .eyebrow { color: #eedcbb; margin-bottom: .23rem; }
+.hero-copy { position: relative; min-width: 0; }
+.hero-art { position: absolute; z-index: -1; right: .7rem; bottom: -.9rem; transform: rotate(-9deg); color: #ffffff14; font-size: 6rem; line-height: 1; }
+.avatar { width: 3.4rem; height: 3.4rem; border: 1px solid #ffffff42; border-radius: 1.05rem; background: #ffffff15; color: #fff1d8; font-weight: 750; font-size: 1.12rem; }
+.full-name, .hero-title { display: block; color: white; font-size: 1.62rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.13; overflow-wrap: anywhere; }
+.hero .hero-caption { color: #d5ece3; margin-top: .35rem; font-size: .87rem; line-height: 1.45; }
+.panel { border: 1px solid var(--edge); border-radius: 1.25rem; background: var(--paper); box-shadow: var(--shadow); }
+.rows { overflow: hidden; padding: 0; }
+.rows ion-item, ion-accordion ion-item { --background: var(--paper); --color: var(--ink); --padding-start: .75rem; --inner-padding-end: .75rem; --min-height: 3.55rem; --border-width: 0; --border-color: var(--edge); }
+.rows ion-item + ion-item { border-top: 1px solid var(--edge); }
+ion-label h3 { font-size: .96rem !important; line-height: 1.3 !important; font-weight: 720 !important; color: var(--ink); white-space: normal; }
+ion-label p { font-size: .8rem !important; line-height: 1.36 !important; color: var(--muted) !important; white-space: normal; }
+.rows ion-label, .glossary ion-label { margin-block: .55rem; white-space: normal !important; }
+.row-icon { width: 2.2rem; height: 2.2rem; border-radius: .69rem; margin-inline-end: .72rem; color: var(--primary); background: var(--tint); font-size: 1.12rem; }
+.code-mark { font-size: .82rem; font-weight: 760; }
+.secondary-link { display: flex; align-items: center; gap: .7rem; padding: .7rem .75rem; color: var(--ink); text-decoration: none; margin-top: .85rem; min-height: 44px; }
+.secondary-link .row-icon { margin: 0; }
+.secondary-link strong, .secondary-link small { display: block; }
+.secondary-link small { color: var(--muted); margin-top: .18rem; }
+.link-arrow { margin-inline-start: auto; flex: none; color: var(--primary); }
+.glossary { display: grid; gap: .38rem; }
+ion-accordion { border: 1px solid var(--edge); border-radius: 1rem; background: var(--paper); box-shadow: var(--shadow); }
+ion-accordion ion-item { --min-height: 3.1rem; --detail-icon-color: var(--primary); }
+ion-accordion.accordion-expanded ion-item[slot="header"] { --background: var(--soft); }
+.definition { padding: .7rem 1rem .85rem; border-top: 1px solid var(--edge); }
+.definition p { margin: 0; font-size: .92rem; color: var(--ink); line-height: 1.52; }
+ion-tab-bar {
+  width: min(calc(100% - 1.5rem), 35rem);
+  margin: 0 auto max(.5rem, var(--ion-safe-area-bottom, 0px));
+  padding: .2rem .2rem .28rem;
+  min-height: 3.8rem;
+  height: auto;
+  border: 1px solid var(--edge);
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 20px #123d3821;
+  --background: var(--paper);
+  --border: 0;
+}
+ion-tab-button { --background: var(--paper); --color: var(--muted); --color-selected: var(--primary); --padding-start: .08rem; --padding-end: .08rem; min-height: max(48px, 3.3rem); }
+ion-tab-button ion-label { background-color: var(--paper); color: var(--muted); font-size: min(.69rem, 3.85vw); font-weight: 680; margin: .16rem 0 0; line-height: 1.18; white-space: normal; overflow-wrap: anywhere; }
+.tab-selected ion-label { color: var(--primary); }
+.tab-icon { display: grid; place-items: center; width: 2.8rem; height: 1.55rem; border-radius: 1rem; font-size: 1.1rem; }
+.tab-selected .tab-icon, ion-tab-button[aria-selected="true"] .tab-selected ion-label { color: var(--primary); }
+.tab-icon { background: var(--tint); }
+:focus-visible, ion-item::part(native):focus-visible, ion-tab-button::part(native):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: .5rem; }
+.garage-form, .garage-record, .notice { padding: .85rem; margin-top: .7rem; }
+.garage-form h2, .garage-record h3 { margin-top: 0; }
+.garage-form label { display: block; margin-bottom: .6rem; font-size: .9rem; font-weight: 650; }
+.garage-form input { display: block; width: 100%; margin-top: .3rem; min-height: 44px; padding: .6rem; border: 1px solid var(--edge); border-radius: .7rem; background: var(--bg); color: var(--ink); font: inherit; }
+.form-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.primary-control, .text-control { min-height: 44px; padding: .5rem .8rem; border-radius: .7rem; font: inherit; font-size: .87rem; font-weight: 700; cursor: pointer; }
+.primary-control { background: #123d38; color: white; }
+.text-control { background: var(--soft); color: var(--primary); margin: .15rem; }
+.form-error { color: var(--error); }
+.screen-reader-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 640px) {
+  .page-inner { padding-inline: 1.5rem; }
+  .hero { padding: 1.5rem; }
+  .glossary { gap: .55rem; }
+}
+@media (max-width: 380px) {
+  .page-inner { padding-inline: .85rem; }
+  .hero { padding-inline: .82rem; }
+  .avatar { width: 2.75rem; height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* GarageTitan Connect */
+.connect-panel { padding: 1rem; margin-top: 1rem; }
+.connect-panel h2 { margin: 0 0 .6rem; }
+.connect-panel p, .connect-help { line-height: 1.5; margin: .5rem 0; }
+.connect-panel p { color: var(--muted); }
+.connect-panel .connect-status { color: var(--ink); margin-bottom: .8rem; }
+.connect-panel .connect-detail { font-size: .9rem; }
+.connect-detail strong, .connect-panel .connect-record { color: var(--ink); }
+.connect-record { display: flex; flex-wrap: wrap; gap: .2rem .9rem; justify-content: space-between; font-weight: 700; overflow-wrap: anywhere; }
+.connect-record span { color: var(--primary); }
+.connect-offer { padding: .8rem; margin-bottom: .85rem; border: 1px solid var(--edge); border-radius: .8rem; background: var(--soft); }
+.connect-offer h3 { font-size: 1rem; margin: 0 0 .5rem; }
+.connect-peers { padding: 0; margin: .6rem 0 1rem; list-style: none; display: grid; gap: .4rem; }
+.peer-control { display: grid; gap: .2rem; width: 100%; text-align: left; min-height: 48px; padding: .6rem .7rem; border: 1px solid var(--edge); border-radius: .8rem; background: var(--soft); color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.peer-control small { color: var(--muted); font-size: .75em; }
+.connect-link { display: inline-flex; align-items: center; vertical-align: middle; text-decoration: none; }
+.connect-panel button:disabled { opacity: .6; cursor: wait; }
+
+/* AP3 · garaje, servicios y galería */
+gt-navigation { display: contents; }
+ion-split-pane { --side-width: 260px; --side-min-width: 240px; --side-max-width: 280px; --border: 1px solid var(--edge); }
+ion-menu { --background: var(--paper); --width: min(85vw, 310px); }
+ion-menu ion-content, ion-menu ion-toolbar { --background: var(--paper); }
+ion-menu-button { --color: var(--primary); }
+.ap3-menu-brand { padding: .85rem .9rem; }
+.ap3-menu-brand img { flex: none; border-radius: .9rem; }
+.ap3-menu-close { margin-inline-start: auto; }
+@media (min-width: 992px) { .ap3-menu-close { display: none; } }
+.ap3-nav { display: grid; gap: .35rem; padding: .5rem .85rem; }
+.ap3-nav a { display: flex; align-items: center; min-height: 3rem; padding: .4rem; border-radius: .8rem; color: var(--ink); text-decoration: none; font-weight: 650; }
+.ap3-nav-active { background: var(--soft); box-shadow: inset 3px 0 var(--primary); }
+.ap3-list { display: grid; gap: .6rem; padding: 0; background: transparent; }
+.ap3-record { padding: 0; overflow: hidden; margin: 0; }
+.ap3-record ion-item, .ap3-service-list ion-item { --background: var(--paper); --color: var(--ink); --inner-padding-end: 0; --padding-start: 0; }
+.ap3-service-list ion-item { --padding-start: .85rem; --inner-padding-end: .85rem; }
+.ap3-service-list .row-icon { flex-shrink: 0; }
+.ap3-row { display: flex; align-items: center; width: 100%; min-height: 64px; padding: .65rem .8rem; text-align: start; background: transparent; color: var(--ink); cursor: pointer; user-select: none; touch-action: pan-y; }
+.ap3-row strong, .ap3-photo-preview strong { display: block; overflow-wrap: anywhere; }
+.ap3-row small, .ap3-photo-preview small { display: block; color: var(--muted); margin-top: .18rem; }
+.ap3-row-actions { padding: .35rem .55rem; border-top: 1px solid var(--edge); }
+.ap3-row-actions p { margin: .4rem; }
+.ap3-feedback { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.ap3-list + .text-control { margin-block-start: .85rem; }
+ion-fab { margin-inline-end: .9rem; margin-bottom: calc(.9rem + var(--ion-safe-area-bottom, 0px)); }
+ion-fab-button { --background: #123d38; --background-hover: #235f51; --color: #fff; }
+gt-services .page-inner, gt-gallery .page-inner { padding-block-end: 5.5rem; }
+.ap3-dialog { color: var(--ink); background: var(--paper); width: min(92vw, 490px); max-height: 88dvh; padding: .9rem; border: 1px solid var(--edge); border-radius: 1.25rem; box-shadow: 0 22px 62px #0004; }
+.ap3-dialog::backdrop { background: #0c211dc4; }
+.ap3-dialog h2 { font-size: 1.12rem; margin: 0 0 .5rem; }
+.ap3-dialog .garage-form { margin: 0; padding: .3rem; }
+.ap3-actions { display: grid; gap: .3rem; }
+.ap3-actions .text-control { text-align: start; }
+.garage-form select { display: block; width: 100%; min-height: 44px; margin-top: .3rem; padding: .55rem; border: 1px solid var(--edge); border-radius: .7rem; background: var(--bg); color: var(--ink); font: inherit; }
+.ap3-gallery-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+.ap3-photo-card { overflow: hidden; margin: 0; color: var(--ink); }
+.ap3-photo-card > .text-control { margin: .3rem .7rem .6rem; }
+.ap3-photo-preview { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; padding: 0; text-align: start; background: var(--paper); color: var(--ink); cursor: pointer; }
+.ap3-photo-preview img { grid-column: 1/-1; width: 100%; height: clamp(155px, 35vw, 245px); object-fit: cover; background: var(--soft); }
+.ap3-photo-preview span { padding: .65rem .8rem; }
+.ap3-photo-preview ion-icon { padding: .8rem; font-size: 1.1rem; }
+.ap3-photo-dialog { width: min(94vw, 800px); }
+.ap3-dialog-head, .ap3-zoom-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem; }
+.ap3-dialog-head h2 { overflow-wrap: anywhere; }
+.ap3-photo-stage { height: min(60dvh, 500px); overflow: hidden; margin-block: .6rem; background: var(--bg); border-radius: .75rem; touch-action: none; user-select: none; }
+.ap3-photo-stage img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ap3-zoom-tools { justify-content: center; }
+.ap3-record-content { width: 100%; min-width: 0; }
+ion-split-pane, .masthead, .page-inner { background-color: var(--bg); }
+.ap3-menu-brand, .ap3-nav { background-color: var(--paper); }
+.ap3-service-record { overflow: hidden; }

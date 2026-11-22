@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "rewriteRelativeImportExtensions": true,
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
+    "types": []
+  },
+  "angularCompilerOptions": { "strictTemplates": true, "strictInjectionParameters": true },
+  "files": ["src/main.ts"]
+}

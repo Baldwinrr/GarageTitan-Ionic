@@ -1,0 +1,13 @@
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+apply from: 'capacitor.settings.gradle'
+// Use the project's Android Gradle Plugin for Capacitor's Android modules as well.
+gradle.beforeProject { project ->
+    if (project.path in [':capacitor-android', ':capacitor-app', ':capacitor-cordova-android-plugins']) {
+        project.buildscript.configurations.configureEach {
+            if (name == 'classpath') resolutionStrategy.force('com.android.tools.build:gradle:9.4.0')
+        }
+    }
+}
