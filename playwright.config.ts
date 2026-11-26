@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: ['app.spec.ts', 'connect.spec.ts', 'ap3.spec.ts'],
+  testMatch: ['app.spec.ts', 'connect.spec.ts', 'ap3.spec.ts', 'evolution.spec.ts'],
   workers: 1,
   use: {
     ...devices['Desktop Chrome'],

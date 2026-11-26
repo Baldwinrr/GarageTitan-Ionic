@@ -1,11 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonCard, IonIcon, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonList, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
 import { LongPress } from '../ap3/long-press';
 import { PullRefresh } from '../ap3/pull-refresh';
-import { WorkshopStore } from '../ap3/workshop.store';
+import { WorkspaceStore } from '../workspace/store';
+import { fuels, type Fuel } from '../workspace/model';
+import { reading } from '../workspace/rules';
 import { Frame } from '../frame';
 import { GarageStore } from '../garage.store';
 import { type Vehicle, vehicleFromInput } from '../data/vehicles';
@@ -15,8 +17,8 @@ import { type Vehicle, vehicleFromInput } from '../data/vehicles';
   imports: [Frame, IonCard, IonIcon, FormsModule, DecimalPipe, RouterLink, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonList,
     IonRefresher, IonRefresherContent, LongPress, PullRefresh],
   template: `
-    <gt-frame returnPath="/tabs/perfil">
-      <ion-refresher slot="fixed" gtPullRefresh (reload)="reload()">
+    <gt-frame returnPath="/inicio" returnLabel="Volver al inicio">
+      <ion-refresher slot="fixed" gtPullRefresh (reload)="$event(reload())">
         <ion-refresher-content pullingIcon="arrow-down-circle-outline" pullingText="Desliza para actualizar" refreshingText="Leyendo garaje…" />
       </ion-refresher>
       <header class="page-heading"><p class="eyebrow">REGISTRO LOCAL</p><h1>Mi garaje</h1></header>
@@ -31,27 +33,34 @@ import { type Vehicle, vehicleFromInput } from '../data/vehicles';
           <span><strong>GarageTitan Connect</strong><small>Recibir una ficha por Wi-Fi Direct</small></span>
           <ion-icon class="link-arrow" name="chevron-forward-outline" aria-hidden="true" />
         </a>
+        <div class="workspace-filters">
+          <label>Vehículos <select aria-label="Vehículos" [ngModel]="archived()" (ngModelChange)="archived.set($event === 'true')">
+            <option value="false">Activos</option><option value="true">Archivados</option>
+          </select></label>
+        </div>
         <h2>Vehículos guardados</h2>
-        @if (store.vehicles().length === 0) { <p class="panel notice">Añade tu primer vehículo para iniciar el registro.</p> }
+        @if (vehicles().length === 0) { <p class="panel notice">{{ archived() ? 'No hay vehículos archivados.' : 'Añade tu primer vehículo para iniciar el registro.' }}</p> }
         <ion-list class="ap3-list garage-list" aria-label="Vehículos guardados">
-          @for (vehicle of store.vehicles(); track vehicle.id) {
+          @for (vehicle of vehicles(); track vehicle.id) {
             <ion-card class="panel ap3-record">
               <ion-item-sliding #sliding>
                 <ion-item lines="none">
                   <div class="ap3-record-content">
                     <button type="button" class="ap3-row" gtLongPress (gtLongPress)="openActions(vehicle, actions)"
                       (click)="consult(vehicle)" [attr.aria-label]="'Consultar ' + vehicle.name">
-                      <span class="row-icon"><ion-icon name="car-outline" aria-hidden="true" /></span>
+                      @if (photo(vehicle.photoId); as image) { <img class="workspace-vehicle-thumb" [src]="image" alt="" /> }
+                      @else { <span class="row-icon"><ion-icon name="car-outline" aria-hidden="true" /></span> }
                       <span><strong>{{ vehicle.name }}</strong><small>{{ vehicle.km | number }} km</small></span>
                     </button>
                     <div class="ap3-row-actions">
                       @if (removing() === vehicle.id) {
-                        <p>¿Eliminar este vehículo de tu garaje?</p>
+                        <p>¿Eliminar este vehículo, sus servicios, fotos, repostajes, documentos y planes?</p>
                         <button class="text-control danger-control" type="button" (click)="remove(vehicle.id)">Confirmar eliminación</button>
                         <button class="text-control" type="button" (click)="removing.set(null)">Conservar vehículo</button>
                       } @else {
                         <a class="text-control connect-link" routerLink="/connect" [queryParams]="{ vehiculo: vehicle.id }">Compartir ficha</a>
                         <button class="text-control" type="button" (click)="edit(vehicle, editor)">Editar</button>
+                        <button class="text-control" type="button" (click)="archive(vehicle)">{{ vehicle.archived ? 'Reactivar' : 'Archivar' }}</button>
                         <button class="text-control danger-control" type="button" (click)="requestRemoval(vehicle.id)" [attr.aria-label]="'Eliminar ' + vehicle.name">Eliminar</button>
                       }
                     </div>
@@ -77,6 +86,25 @@ import { type Vehicle, vehicleFromInput } from '../data/vehicles';
           <form class="garage-form" (ngSubmit)="submit(editor)">
             <label>Nombre <input name="vehicleName" [(ngModel)]="name" autocomplete="off" maxlength="64" required /></label>
             <label>Kilometraje <input name="vehicleKm" [(ngModel)]="km" autocomplete="off" inputmode="numeric" pattern="[0-9]+" required /></label>
+            <div class="workspace-fields">
+              <label>Marca <input name="brand" [(ngModel)]="draft.brand" maxlength="64" /></label>
+              <label>Modelo <input name="model" [(ngModel)]="draft.model" maxlength="64" /></label>
+              <label>Año <input name="year" [(ngModel)]="year" inputmode="numeric" /></label>
+              <label>Versión <input name="trim" [(ngModel)]="draft.trim" maxlength="64" /></label>
+              <label>Motor <input name="engine" [(ngModel)]="draft.engine" maxlength="64" /></label>
+              <label>Combustible <select name="fuel" [(ngModel)]="draft.fuel">
+                <option [ngValue]="undefined">Sin indicar</option>
+                @for (fuel of fuels; track fuel) { <option [value]="fuel">{{ fuel }}</option> }
+              </select></label>
+              <label>Placa <input name="plate" [(ngModel)]="draft.plate" maxlength="64" /></label>
+              <label>Foto de portada <select name="photoId" [(ngModel)]="draft.photoId">
+                <option [ngValue]="undefined">Sin portada</option>
+                @for (item of workshop.data().photos; track item.id) {
+                  @if (item.vehicleId === editing()) { <option [value]="item.id">{{ item.title }}</option> }
+                }
+              </select></label>
+            </div>
+            <label>Notas <textarea name="notes" [(ngModel)]="draft.notes" maxlength="2000"></textarea></label>
             @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
             <div class="form-actions">
               <button class="primary-control" type="submit">Guardar vehículo</button>
@@ -88,10 +116,16 @@ import { type Vehicle, vehicleFromInput } from '../data/vehicles';
           @if (selected(); as vehicle) {
             <h2>{{ vehicle.name }}</h2>
             <p>{{ vehicle.km | number }} km · Acciones del vehículo</p>
+            @if (vehicle.brand || vehicle.model || vehicle.year) { <p>{{ vehicle.brand }} {{ vehicle.model }} {{ vehicle.year }} {{ vehicle.trim }}</p> }
+            @if (vehicle.engine || vehicle.fuel || vehicle.plate) { <p>{{ vehicle.engine }} {{ vehicle.fuel }} {{ vehicle.plate }}</p> }
+            @if (vehicle.notes) { <p>{{ vehicle.notes }}</p> }
             <nav class="ap3-actions" aria-label="Acciones disponibles">
               <a class="text-control connect-link" routerLink="/servicios" [queryParams]="{ vehiculo: vehicle.id }" (click)="actions.close()">Consultar servicios</a>
               <button class="text-control" type="button" (click)="actions.close(); edit(vehicle, editor)">Editar vehículo</button>
               <a class="text-control connect-link" routerLink="/connect" [queryParams]="{ vehiculo: vehicle.id }" (click)="actions.close()">Compartir ficha</a>
+              @if (!vehicle.archived) {
+                <button class="text-control" type="button" (click)="actions.close(); makePrimary(vehicle)">Usar como principal</button>
+              }
               <button class="text-control" type="button" (click)="actions.close()">Cerrar</button>
             </nav>
           }
@@ -104,7 +138,14 @@ import { type Vehicle, vehicleFromInput } from '../data/vehicles';
 export class Garage {
   readonly store = inject(GarageStore);
   private readonly router = inject(Router);
-  private readonly workshop = inject(WorkshopStore);
+  readonly workshop = inject(WorkspaceStore);
+  readonly archived = signal(false);
+  readonly vehicles = computed(() => this.store.vehicles().filter(row => Boolean(row.archived) === this.archived()));
+  readonly fuels = fuels;
+  draft: { brand?: string; model?: string; trim?: string; engine?: string; fuel?: Fuel; plate?: string; notes?: string; photoId?: string } = {};
+  year = '';
+  photo(id: string | undefined) { return this.workshop.data().photos.find(row => row.id === id)?.image; }
+
   readonly selected = signal<Vehicle | null>(null);
   readonly error = signal('');
   readonly status = signal('');
@@ -113,13 +154,15 @@ export class Garage {
   name = '';
   km = '';
 
-  submit(editor: HTMLDialogElement): void {
+  async submit(editor: HTMLDialogElement): Promise<void> {
     try {
-      if (!this.store.reload()) throw new Error('No se pudo leer el garaje.');
+      if (!await this.store.reload()) throw new Error('No se pudo leer el garaje.');
       const id = this.editing();
       if (id && !this.store.vehicles().some(row => row.id === id)) throw new Error('El vehículo ya no está disponible.');
-      const vehicle = vehicleFromInput(id ?? crypto.randomUUID(), this.name, this.km);
-      this.store.save(id ? this.store.vehicles().map(row => row.id === id ? vehicle : row) : [...this.store.vehicles(), vehicle]);
+      const previous = this.store.vehicles().find(row => row.id === id);
+      const vehicle = { ...previous, ...vehicleFromInput(id ?? crypto.randomUUID(), this.name, this.km.trim()),
+        ...this.draft, year: reading(this.year, 'Año') };
+      await this.store.save(id ? this.store.vehicles().map(row => row.id === id ? vehicle : row) : [...this.store.vehicles(), vehicle]);
       editor.close();
       this.status.set('Vehículo guardado.');
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo guardar.'); }
@@ -128,14 +171,17 @@ export class Garage {
   edit(vehicle: Vehicle | null, editor: HTMLDialogElement): void {
     this.editing.set(vehicle?.id ?? null);
     this.name = vehicle?.name ?? '';
+    this.year = vehicle?.year ? String(vehicle.year) : '';
+    this.draft = { brand: vehicle?.brand, model: vehicle?.model, trim: vehicle?.trim, engine: vehicle?.engine,
+      fuel: vehicle?.fuel, plate: vehicle?.plate, notes: vehicle?.notes, photoId: vehicle?.photoId };
     this.km = vehicle ? String(vehicle.km) : '';
     this.removing.set(null);
     this.error.set('');
     editor.showModal();
   }
 
-  reload(): void {
-    this.status.set(this.store.reload() ? 'Garaje actualizado desde el almacenamiento local.' : 'No se pudo actualizar el garaje.');
+  async reload(): Promise<void> {
+    this.status.set(await this.store.reload() ? 'Garaje actualizado desde el almacenamiento local.' : 'No se pudo actualizar el garaje.');
   }
 
   consult(vehicle: Vehicle): void {
@@ -153,19 +199,40 @@ export class Garage {
     this.removing.set(id);
   }
 
-  remove(id: string): void {
+  async remove(id: string): Promise<void> {
     try {
-      if (!this.store.reload()) throw new Error('No se pudo leer el garaje.');
-      if (!this.workshop.reload()) throw new Error('No se pudieron comprobar los registros vinculados.');
-      const workshop = this.workshop.records();
-      if ([...workshop.services, ...workshop.photos].some(record => record.vehicleId === id))
-        throw new Error('Conserva este vehículo hasta retirar sus servicios o fotos.');
-
-      this.store.save(this.store.vehicles().filter(row => row.id !== id));
+      if (!await this.store.reload()) throw new Error('No se pudo leer el garaje.');
+      await this.workshop.update(data => {
+        const attachmentIds = new Set([
+          ...data.services.filter(row => row.vehicleId === id).map(row => 'service:' + row.id),
+          ...data.documents.filter(row => row.vehicleId === id).map(row => 'document:' + row.id),
+        ]);
+        return { ...data, vehicles: data.vehicles.filter(row => row.id !== id), services: data.services.filter(row => row.vehicleId !== id),
+          photos: data.photos.filter(row => row.vehicleId !== id), fuel: data.fuel.filter(row => row.vehicleId !== id),
+          plans: data.plans.filter(row => row.vehicleId !== id), documents: data.documents.filter(row => row.vehicleId !== id),
+          attachments: data.attachments.filter(row => !attachmentIds.has(row.owner + ':' + row.parentId)),
+          primary: id === data.primary ? '' : data.primary };
+      });
       if (this.editing() === id) this.reset();
       this.removing.set(null);
       this.status.set('Vehículo eliminado.');
     } catch (error) { this.status.set(error instanceof Error ? error.message : 'No se pudo eliminar.'); }
+  }
+
+  async archive(vehicle: Vehicle) {
+    try {
+      await this.workshop.update(data => ({ ...data,
+        vehicles: data.vehicles.map(row => row.id === vehicle.id ? { ...row, archived: !row.archived } : row),
+        primary: data.primary === vehicle.id ? '' : data.primary }));
+      this.status.set(vehicle.archived ? 'Vehículo reactivado.' : 'Vehículo archivado.');
+    } catch (error) { this.status.set((error as Error).message); }
+  }
+
+  async makePrimary(vehicle: Vehicle) {
+    try {
+      await this.workshop.update(data => ({ ...data, primary: vehicle.id }));
+      this.status.set('Vehículo principal guardado.');
+    } catch (error) { this.status.set((error as Error).message); }
   }
 
   reset(): void {

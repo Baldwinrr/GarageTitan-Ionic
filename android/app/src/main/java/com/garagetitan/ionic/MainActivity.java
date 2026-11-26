@@ -5,12 +5,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import com.garagetitan.ionic.connect.GarageConnectPlugin;
+import com.garagetitan.ionic.workspace.GaragePlatformPlugin;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GarageConnectPlugin.class);
+        registerPlugin(GaragePlatformPlugin.class);
         super.onCreate(savedInstanceState);
 
         boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;

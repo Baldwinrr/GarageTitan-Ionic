@@ -1,32 +1,29 @@
-import { Injectable, signal } from '@angular/core';
-import { parseWorkshop, type WorkshopRecords } from './records';
+import { computed, inject, Injectable } from '@angular/core';
+import type { WorkshopRecords } from './records';
+import { WorkspaceStore } from '../workspace/store';
 
 @Injectable({ providedIn: 'root' })
 export class WorkshopStore {
-  private readonly key = 'garagetitan-ionic-workshop-v1';
-  private readonly data = signal<WorkshopRecords>({ services: [], photos: [] });
-  readonly records = this.data.asReadonly();
-  readonly unavailable = signal(false);
+  private readonly workspace = inject(WorkspaceStore);
+  readonly records = computed(() => {
+    const { services, photos } = this.workspace.data();
+    return { services, photos };
+  });
+  readonly unavailable = this.workspace.unavailable;
 
-  constructor() { this.reload(); }
+  reload(): Promise<boolean> { return this.workspace.reload(); }
 
-  reload(): boolean {
-    try {
-      this.data.set(parseWorkshop(localStorage.getItem(this.key)));
-      this.unavailable.set(false);
-      return true;
-    } catch {
-      this.unavailable.set(true);
-      return false;
-    }
-  }
-
-  save(next: WorkshopRecords): void {
-    if (this.unavailable()) throw new Error('Los datos no se pueden leer. Se conservó el archivo original.');
-    const value = JSON.stringify(next);
-    const valid = parseWorkshop(value);
-    try { localStorage.setItem(this.key, value); }
-    catch { throw new Error('No se pudo guardar. Comprueba el espacio de almacenamiento.'); }
-    this.data.set(valid);
+  save(next: WorkshopRecords): Promise<void> {
+    const serviceIds = new Set(next.services.map(row => row.id));
+    const photoIds = new Set(next.photos.map(row => row.id));
+    return this.workspace.update(current => ({
+      ...current, ...next,
+      attachments: current.attachments.filter(row => row.owner !== 'service' || serviceIds.has(row.parentId)),
+      vehicles: current.vehicles.map(row => {
+        const km = next.services.filter(service => service.vehicleId === row.id)
+          .reduce((maximum, service) => Math.max(maximum, service.km ?? 0), row.km);
+        return { ...row, km, photoId: row.photoId && photoIds.has(row.photoId) ? row.photoId : undefined };
+      }),
+    }), this.workspace.version());
   }
 }

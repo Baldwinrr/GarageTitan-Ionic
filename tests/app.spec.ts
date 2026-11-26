@@ -14,7 +14,7 @@ test('perfil, catálogo y acordeones guardan correspondencia y navegan sin error
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', entry => { if (entry.type() === 'error') errors.push(entry.text()); });
-  await page.goto('/');
+  await page.goto('/tabs/perfil');
   await expect(page.getByRole('heading', { name: 'Mi perfil' })).toBeVisible();
   await expect(page.getByRole('tab')).toHaveCount(3);
   const profile = page.locator('gt-profile ion-label');
@@ -50,12 +50,12 @@ test('perfil, catálogo y acordeones guardan correspondencia y navegan sin error
   await tab(page, 'Definiciones', 'definiciones');
   await expect(headers).toHaveCount(5);
   await page.goto('/ruta-no-existente');
-  await expect(page).toHaveURL(/\/tabs\/perfil$/);
+  await expect(page).toHaveURL(/\/inicio$/);
   expect(errors).toEqual([]);
 });
 
 test('recorrido por teclado, estado accesible y contraste en ambos temas', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tabs/perfil');
   await expect(page.getByRole('heading', { name: 'Mi perfil' })).toBeVisible();
   const definitionTab = page.getByRole('tab', { name: 'Definiciones' });
   for (let step = 0; step < 12 && !(await definitionTab.evaluate(el => el.matches(':focus'))); step++) {
@@ -90,6 +90,8 @@ test('recorrido por teclado, estado accesible y contraste en ambos temas', async
       const theme = page.getByRole('button', { name: 'Tema oscuro' });
       if ((await theme.getAttribute('aria-pressed')) !== String(dark)) await theme.click();
       await expect(theme).toHaveAttribute('aria-pressed', String(dark));
+      if (dark) await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+      else await expect(page.locator('html')).not.toHaveClass(/ion-palette-dark/);
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       expect(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })), `${heading}, tema ${dark ? 'oscuro' : 'claro'}`).toEqual([]);
     }
@@ -132,7 +134,7 @@ test('el contenido conserva ancho, foco y desplazamiento con texto ampliado y ta
 });
 
 test('garaje secundario crea, edita y elimina con persistencia y confirmación', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tabs/perfil');
   await page.getByRole('link', { name: /Mi garaje/ }).click();
   await expect(page).toHaveURL(/\/garaje$/);
   await expect(page.getByRole('tab')).toHaveCount(0);
@@ -141,6 +143,7 @@ test('garaje secundario crea, edita y elimina con persistencia y confirmación',
   await page.getByLabel('Nombre').fill('Ford Escape de prueba');
   await page.getByLabel('Kilometraje').fill('178450');
   await page.getByRole('button', { name: 'Guardar vehículo' }).click();
+  await expect(page.getByRole('status')).toHaveText('Vehículo guardado.');
   await page.reload();
   const record = page.locator('.ap3-record').filter({ hasText: 'Ford Escape de prueba' });
   await expect(record).toContainText('178,450 km');
@@ -154,8 +157,8 @@ test('garaje secundario crea, edita y elimina con persistencia y confirmación',
   await record.getByRole('button', { name: 'Eliminar' }).click();
   await record.getByRole('button', { name: 'Confirmar eliminación' }).click();
   await expect(record).toHaveCount(0);
-  await page.getByRole('link', { name: 'Volver al perfil' }).click();
-  await expect(page).toHaveURL(/perfil$/);
+  await page.getByRole('link', { name: 'Volver al inicio' }).click();
+  await expect(page).toHaveURL(/inicio$/);
 });
 
 test('un garaje ilegible conserva los datos originales y avisa', async ({ page }) => {

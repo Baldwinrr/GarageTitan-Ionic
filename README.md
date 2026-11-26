@@ -64,3 +64,7 @@ Crea un vehículo desde **Mi garaje**. Usa el menú superior para ir a **Servici
 En una ventana de al menos 992 píxeles CSS, `ion-split-pane` mantiene visible el menú al lado de la vista. [Panel de tableta en ejecución](docs/capturas/09-split-pane-tablet.png) · [Efecto del zoom](docs/capturas/11-pinch-desde-android.png)
 
 [Controles multitáctiles del Android Emulator](https://developer.android.com/studio/run/emulator) · [Componentes Ionic](https://ionicframework.com/docs/components)
+
+## Edición Evolución 1.3.0
+
+La rama local `desarrollo/paridad-ionic` continúa la revisión visual de AP3 con almacenamiento aislado y módulos vehiculares. Consulta [cómo iniciar la edición](docs/evolucion/INICIO.md), [la auditoría inicial](docs/evolucion/AUDITORIA_INICIAL.md) y [las decisiones técnicas](docs/evolucion/TECNOLOGIA.md).

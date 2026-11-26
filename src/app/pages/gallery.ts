@@ -7,6 +7,8 @@ import { GarageStore } from '../garage.store';
 import { checkImage, label, maxPhotoBytes } from '../ap3/records';
 import { PhotoViewer } from '../ap3/photo-viewer';
 import { PullRefresh } from '../ap3/pull-refresh';
+import { isAndroid, photoFromBlob, platform, transferFile } from '../workspace/platform';
+import { WorkspaceStore } from '../workspace/store';
 import { WorkshopStore } from '../ap3/workshop.store';
 
 @Component({
@@ -15,7 +17,7 @@ import { WorkshopStore } from '../ap3/workshop.store';
     IonRefresher, IonRefresherContent, PhotoViewer, PullRefresh],
   template: `
     <gt-frame returnPath="/garaje" returnLabel="Volver al garaje">
-      <ion-refresher slot="fixed" gtPullRefresh (reload)="reload()">
+      <ion-refresher slot="fixed" gtPullRefresh (reload)="$event(reload())">
         <ion-refresher-content pullingIcon="arrow-down-circle-outline" pullingText="Desliza para actualizar" refreshingText="Leyendo fotos…" />
       </ion-refresher>
       <header class="page-heading section-heading">
@@ -55,13 +57,15 @@ import { WorkshopStore } from '../ap3/workshop.store';
             } @else {
               <button type="button" class="text-control danger-control" (click)="removing.set(photo.id)" [attr.aria-label]="'Eliminar ' + photo.title">Eliminar</button>
             }
+            <button type="button" class="text-control" (click)="cover(photo.vehicleId, photo.id)"
+              [attr.aria-label]="'Usar como portada ' + photo.title">Usar como portada</button>
             <gt-photo-viewer #viewer [photo]="photo" />
           </ion-card>
         }
       </ion-list>
       <button type="button" class="text-control" (click)="reload()">Actualizar galería</button>
       <p class="ap3-feedback" role="status">{{ status() }}</p>
-      <dialog #form class="ap3-dialog" aria-label="Añadir foto" (close)="error.set('')">
+      <dialog #form class="ap3-dialog" aria-label="Añadir foto" (close)="error.set(''); captured = undefined; photoInput.value = ''">
         <form class="garage-form" (ngSubmit)="save(form, photoInput)">
           <h2>Añadir foto</h2>
           <label>Vehículo <select name="vehicle" [(ngModel)]="vehicleId" required>
@@ -69,8 +73,12 @@ import { WorkshopStore } from '../ap3/workshop.store';
             @for (vehicle of garage.vehicles(); track vehicle.id) { <option [value]="vehicle.id">{{ vehicle.name }}</option> }
           </select></label>
           <label>Título <input name="title" [(ngModel)]="title" maxlength="80" required /></label>
-          <label>Imagen <input #photoInput type="file" accept="image/png,image/jpeg,image/webp" required /></label>
-          <p class="ap3-feedback">PNG, JPEG o WebP. Máximo 1 MB.</p>
+          <label>Imagen <input #photoInput type="file" accept="image/png,image/jpeg,image/webp" /></label>
+          @if (android) {
+            <button class="text-control" type="button" (click)="takePhoto()" [disabled]="saving()">Tomar foto</button>
+            @if (captured) { <p>Fotografía tomada. Guarda para añadirla a la galería.</p> }
+          }
+          <p class="ap3-feedback">PNG, JPEG o WebP. Las fotos grandes se optimizan hasta 1 MB.</p>
           @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
           <div class="form-actions"><button type="submit" class="primary-control" [disabled]="saving()">Guardar foto</button>
             <button type="button" class="text-control" [disabled]="saving()" (click)="form.close()">Cerrar</button></div>
@@ -81,6 +89,9 @@ import { WorkshopStore } from '../ap3/workshop.store';
 export class Gallery {
   readonly store = inject(WorkshopStore);
   readonly garage = inject(GarageStore);
+  private readonly workspace = inject(WorkspaceStore);
+  readonly android = isAndroid;
+  captured?: Blob;
   readonly status = signal('');
   readonly error = signal('');
   readonly saving = signal(false);
@@ -90,9 +101,8 @@ export class Gallery {
 
   vehicleName(id: string): string { return this.garage.vehicles().find(row => row.id === id)?.name ?? 'Vehículo no disponible'; }
 
-  reload(): void {
-    const vehicles = this.garage.reload();
-    this.status.set(this.store.reload() && vehicles ? 'Galería actualizada desde el almacenamiento local.' : 'No se pudo actualizar la galería.');
+  async reload(): Promise<void> {
+    this.status.set(await this.store.reload() ? 'Galería actualizada desde el almacenamiento local.' : 'No se pudo actualizar la galería.');
   }
 
   async save(dialog: HTMLDialogElement, input: HTMLInputElement): Promise<void> {
@@ -101,24 +111,15 @@ export class Gallery {
     try {
       const title = label(this.title);
       const vehicleId = this.vehicleId;
-      const file = input.files?.item(0);
-      if (!file || file.size > maxPhotoBytes) throw new Error('Elige una imagen de hasta 1 MB.');
-      const data = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
-        reader.onabort = () => reject(new Error('Se canceló la lectura de la imagen.'));
-        reader.readAsDataURL(file);
-      });
-      const probe = new Image();
-      probe.src = checkImage(data);
-      await probe.decode().catch(() => { throw new Error('La imagen no se puede abrir.'); });
+      const file = input.files?.item(0) ?? this.captured;
+      if (!file || file.size > 20 * 1024 * 1024) throw new Error('Elige una imagen de hasta 20 MB.');
+      const data = checkImage(await photoFromBlob(file, maxPhotoBytes));
       if (!dialog.open) return;
-      if (!this.garage.reload() || !this.garage.vehicles().some(row => row.id === vehicleId))
+      if (!await this.garage.reload() || !this.garage.vehicles().some(row => row.id === vehicleId))
         throw new Error('Selecciona un vehículo guardado.');
-      if (!this.store.reload()) throw new Error('No se pudo leer la galería.');
+      if (!await this.store.reload()) throw new Error('No se pudo leer la galería.');
       const records = this.store.records();
-      this.store.save({ ...records, photos: [{ id: crypto.randomUUID(), vehicleId, title, image: data }, ...records.photos] });
+      await this.store.save({ ...records, photos: [{ id: crypto.randomUUID(), vehicleId, title, image: data }, ...records.photos] });
       this.title = '';
       input.value = '';
       dialog.close();
@@ -127,11 +128,28 @@ export class Gallery {
     finally { this.saving.set(false); }
   }
 
-  remove(id: string): void {
+  async takePhoto() {
+    this.saving.set(true);
+    this.error.set('');
     try {
-      if (!this.store.reload()) throw new Error('No se pudo leer la galería.');
+      const photo = await transferFile(platform.takePhoto());
+      if (photo) this.captured = photo;
+    } catch (error) { this.error.set((error as Error).message); }
+    finally { this.saving.set(false); }
+  }
+
+  async cover(vehicleId: string, photoId: string) {
+    try {
+      await this.workspace.update(data => ({ ...data, vehicles: data.vehicles.map(row => row.id === vehicleId ? { ...row, photoId } : row) }));
+      this.status.set('Foto de portada guardada.');
+    } catch (error) { this.status.set((error as Error).message); }
+  }
+
+  async remove(id: string): Promise<void> {
+    try {
+      if (!await this.store.reload()) throw new Error('No se pudo leer la galería.');
       const records = this.store.records();
-      this.store.save({ ...records, photos: records.photos.filter(row => row.id !== id) });
+      await this.store.save({ ...records, photos: records.photos.filter(row => row.id !== id) });
       this.removing.set(null);
       this.status.set('Foto eliminada.');
     } catch (error) { this.status.set((error as Error).message); }

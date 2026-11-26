@@ -5,10 +5,12 @@ import { Directive, output } from '@angular/core';
   host: { '(ionRefresh)': 'refresh($event)' },
 })
 export class PullRefresh {
-  readonly reload = output<void>();
+  readonly reload = output<(task: Promise<void>) => void>();
 
   async refresh(event: CustomEvent): Promise<void> {
-    try { this.reload.emit(); }
+    let pending: Promise<void> = Promise.resolve();
+    this.reload.emit(task => { pending = task; });
+    try { await pending; }
     finally { await (event.target as HTMLIonRefresherElement).complete(); }
   }
 }

@@ -216,7 +216,7 @@ export class ConnectPage {
       }
       const current = this.store.vehicles();
       const vehicle = importCandidate(offer, current);
-      if (vehicle) this.store.save([...current, vehicle]);
+      if (vehicle) await this.store.save([...current, vehicle]);
       try {
         await this.connection.link.decide({ id: offer.id, outcome: vehicle ? 'imported' : 'duplicate' });
       } catch (error) {

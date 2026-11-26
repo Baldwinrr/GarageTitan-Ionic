@@ -85,7 +85,7 @@ ion-label p { font-size: .8rem !important; line-height: 1.36 !important; color: 
 ion-accordion { border: 1px solid var(--edge); border-radius: 1rem; background: var(--paper); box-shadow: var(--shadow); }
 ion-accordion ion-item { --min-height: 3.1rem; --detail-icon-color: var(--primary); }
 ion-accordion.accordion-expanded ion-item[slot="header"] { --background: var(--soft); }
-.definition { padding: .7rem 1rem .85rem; border-top: 1px solid var(--edge); }
+.definition { background: var(--paper); padding: .7rem 1rem .85rem; border-top: 1px solid var(--edge); }
 .definition p { margin: 0; font-size: .92rem; color: var(--ink); line-height: 1.52; }
 ion-tab-bar {
   width: min(calc(100% - 1.5rem), 35rem);
@@ -207,3 +207,77 @@ ion-menu-button { --color: var(--primary); }
 ion-split-pane, .masthead, .page-inner { background-color: var(--bg); }
 .ap3-menu-brand, .ap3-nav { background-color: var(--paper); }
 .ap3-service-record { overflow: hidden; }
+
+/* Superficie compartida por los módulos del garaje. */
+.workspace-intro, .workspace-muted, .workspace-card p { color: var(--muted); line-height: 1.55; }
+.workspace-grid, .workspace-fields, .workspace-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+  gap: .75rem;
+}
+.workspace-filters { margin: 1rem 0; align-items: end; }
+.workspace-filters label, .workspace-details label { display: grid; gap: .35rem; font-weight: 650; font-size: .875rem; }
+.workspace-filters input, .workspace-filters select, .garage-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .68rem .75rem;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid var(--edge);
+  border-radius: .75rem;
+  font: inherit;
+}
+.garage-form textarea { min-height: 5.5rem; resize: vertical; }
+.workspace-check, .garage-form .workspace-check {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  min-height: 44px;
+  font-size: .92rem;
+}
+.workspace-check input, .garage-form .workspace-check input { width: 1.15rem; height: 1.15rem; min-height: 0; accent-color: var(--primary); }
+.workspace-card { margin: .6rem 0; padding: 1rem; color: var(--ink); }
+.workspace-grid .workspace-card { margin: 0; height: 100%; }
+.workspace-card h2, .workspace-card h3 { margin: 0 0 .35rem; font-size: 1.04rem; overflow-wrap: anywhere; }
+.workspace-card p { margin: .25rem 0 .75rem; font-size: .92rem; overflow-wrap: anywhere; }
+.workspace-card-head { display: flex; gap: .6rem; align-items: start; }
+.workspace-card-head .row-icon { margin: 0; }
+.workspace-hero { min-height: 188px; margin-bottom: .9rem; padding: 1.25rem; }
+.workspace-hero h2 { color: white; font-size: clamp(1.35rem, 4vw, 2rem); margin: .3rem 0; }
+.workspace-hero h2, .workspace-hero p { max-width: 24ch; }
+.workspace-hero p { color: #e9f4ed; }
+.workspace-hero-photo { position: absolute; z-index: -2; inset: 0 0 0 auto; width: clamp(35%, 45vw, 54%); height: 100%; object-fit: cover; opacity: .35; mask-image: linear-gradient(to right,transparent,#000 60%); }
+.workspace-hero-link { color: #fff; display: inline-flex; align-items: center; min-height: 44px; margin-top: .3rem; text-underline-offset: .2em; }
+.workspace-shortcuts .secondary-link { margin-top: 0; }
+.workspace-metrics .workspace-card strong { display: block; color: var(--primary); font-size: 1.35rem; margin: .25rem 0; overflow-wrap: anywhere; }
+.workspace-card a, .workspace-filters a { color: var(--primary); text-underline-offset: .18em; }
+.workspace-metrics .workspace-card a { display: inline-flex; min-height: 44px; align-items: center; line-height: 1.3; }
+.workspace-details { padding: .42rem .9rem; margin-block: .75rem; }
+.workspace-details summary { min-height: 44px; padding-block: .55rem; cursor: pointer; line-height: 1.6; font-weight: 700; }
+.workspace-details > label { margin: .5rem 0; }
+.workspace-bar { border-radius: 999px; height: .9rem; background: #af733f; overflow: hidden; }
+.workspace-bar span { display: block; height: 100%; background: #367463; }
+.workspace-vehicle-thumb { width: 3rem; height: 2.3rem; border-radius: .6rem; object-fit: cover; margin-inline-end: .65rem; }
+.workspace-attachments { padding-block: .3rem; border-block-start: 1px solid var(--edge); }
+.workspace-attachment-preview { display: block; max-height: 68dvh; max-width: 100%; object-fit: contain; margin: 0 auto .6rem; }
+button:disabled { cursor: default; opacity: .65; }
+@media (prefers-reduced-motion: no-preference) {
+  .primary-control, .text-control, .workspace-shortcuts a { transition: filter .14s, background-color .14s; }
+  .primary-control:active, .text-control:active, .workspace-shortcuts a:active { filter: brightness(.9); }
+}
+
+.workspace-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.workspace-chart-row, .workspace-category-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) max-content;
+  gap: .65rem;
+  align-items: center;
+  padding: .38rem 0;
+  font-size: .85rem;
+}
+.workspace-category-row { grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--edge); }
+.workspace-category-row:last-child { border-bottom: 0; }
+.workspace-chart-track { background: var(--soft); border-radius: 1rem; height: .55rem; }
+.workspace-chart-track > span { background: var(--primary); display: block; height: 100%; border-radius: inherit; }

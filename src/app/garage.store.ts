@@ -1,30 +1,19 @@
-import { Injectable, signal } from '@angular/core';
-import { parseVehicles, type Vehicle } from './data/vehicles';
+import { computed, inject, Injectable } from '@angular/core';
+import type { Vehicle } from './data/vehicles';
+import { WorkspaceStore } from './workspace/store';
 
 @Injectable({ providedIn: 'root' })
 export class GarageStore {
-  private readonly key = 'garagetitan-ionic-vehicles-v1';
-  private readonly records = signal<readonly Vehicle[]>([]);
-  readonly vehicles = this.records.asReadonly();
-  readonly unavailable = signal(false);
+  private readonly workspace = inject(WorkspaceStore);
+  readonly vehicles = computed(() => this.workspace.data().vehicles);
+  readonly unavailable = this.workspace.unavailable;
 
-  constructor() { this.reload(); }
+  reload(): Promise<boolean> { return this.workspace.reload(); }
 
-  reload(): boolean {
-    try {
-      this.records.set(parseVehicles(localStorage.getItem(this.key)));
-      this.unavailable.set(false);
-      return true;
-    } catch {
-      this.unavailable.set(true);
-      return false;
-    }
-  }
-
-  save(next: readonly Vehicle[]): void {
-    if (this.unavailable()) throw new Error('Los datos locales no se pudieron leer. Se conservaron sin cambios.');
-    try { localStorage.setItem(this.key, JSON.stringify(next)); }
-    catch { throw new Error('No se pudo guardar. Comprueba que el almacenamiento local esté disponible.'); }
-    this.records.set(next);
+  save(vehicles: readonly Vehicle[]): Promise<void> {
+    return this.workspace.update(current => ({
+      ...current, vehicles: [...vehicles],
+      primary: vehicles.some(row => row.id === current.primary && !row.archived) ? current.primary : '',
+    }), this.workspace.version());
   }
 }

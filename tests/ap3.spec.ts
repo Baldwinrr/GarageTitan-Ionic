@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { drag, hold, pinch } from './ap3-touch';
 
-const key = 'garagetitan-ionic-vehicles-v1';
 const targets = ['ion-card', 'ion-list', 'ion-refresher'];
 
 async function vehicle(page: Page) {
@@ -11,7 +10,9 @@ async function vehicle(page: Page) {
   await page.getByLabel('Nombre').fill('Cobre QA');
   await page.getByLabel('Kilometraje').fill('42600');
   await page.getByRole('button', { name: 'Guardar vehículo' }).click();
-  return page.getByRole('button', { name: 'Consultar Cobre QA' });
+  const row = page.getByRole('button', { name: 'Consultar Cobre QA' });
+  await expect(row).toBeVisible();
+  return row;
 }
 
 test.use({ hasTouch: true, isMobile: true });
@@ -40,7 +41,7 @@ test('tres interfaces hidratadas, CRUD de servicios y navegación lateral', asyn
   const form = page.getByRole('dialog',{name:'Nuevo servicio'});
   await form.getByLabel('Vehículo').selectOption({label:'Cobre QA'});
   await form.getByLabel('Concepto').fill('Cambio de aceite QA');
-  await form.getByLabel('Fecha').fill('2026-11-22');
+  await form.getByLabel('Fecha', { exact: true }).fill('2026-11-22');
   await form.getByRole('button',{name:'Guardar servicio'}).click();
   await expect(page.getByRole('status')).toHaveText('Servicio guardado.');
   await page.reload();
@@ -56,7 +57,7 @@ test('Servicios desliza una fila, permite conservarla y persiste su eliminación
   const form = page.getByRole('dialog', {name:'Nuevo servicio'});
   await form.getByLabel('Vehículo').selectOption({label:'Cobre QA'});
   await form.getByLabel('Concepto').fill('Servicio temporal QA');
-  await form.getByLabel('Fecha').fill('2026-11-22');
+  await form.getByLabel('Fecha', { exact: true }).fill('2026-11-22');
   await form.getByRole('button', {name:'Guardar servicio'}).click();
   const row = page.locator('gt-services ion-item-sliding').filter({hasText:'Servicio temporal QA'});
   await expect(row).toBeVisible();
@@ -110,7 +111,6 @@ test('el gesto largo abre acciones; deslizamiento y confirmación eliminan una f
   await sliding.locator('ion-item-option').click();
   await page.getByRole('button',{name:'Confirmar eliminación'}).click();
   await expect(row).toHaveCount(0);
-  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key)).toEqual([]);
   await page.reload();
   await expect(row).toHaveCount(0);
 });
@@ -119,13 +119,28 @@ test('pull-to-refresh lee cambios persistidos y cierra el indicador Ionic', asyn
   await vehicle(page);
   await page.reload();
   await expect(page.getByRole('heading',{name:'Mi garaje'})).toBeVisible();
-  await page.evaluate(key => {
-    const rows = JSON.parse(localStorage.getItem(key)!);
-    rows[0].km = 43210;
-    localStorage.setItem(key, JSON.stringify(rows));
-  }, key);
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('garagetitan-ionic');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('workspace', 'readwrite');
+      const store = tx.objectStore('workspace');
+      const read = store.get('current');
+      read.onsuccess = () => {
+        const snapshot = read.result;
+        snapshot.data.vehicles[0].km = 43210;
+        snapshot.revision++;
+        store.put(snapshot, 'current');
+      };
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  }));
   await expect(page.getByText('42,600 km')).toBeVisible();
-  await drag(await context.newCDPSession(page), {x:190,y:155}, {x:0,y:270});
+  await expect(page.locator('gt-garage ion-refresher.hydrated')).toBeAttached();
+  const title = (await page.getByRole('heading', { name: 'Mi garaje' }).boundingBox())!;
+  await drag(await context.newCDPSession(page), { x: title.x + title.width * .83, y: title.y + title.height / 2 }, {x:0,y:270});
   await expect(page.getByText('43,210 km')).toBeVisible();
   await expect(page.getByRole('status')).toContainText('actualizado desde el almacenamiento');
   await expect(page.locator('gt-garage ion-refresher')).not.toHaveClass(/refresher-refreshing|refresher-active/);

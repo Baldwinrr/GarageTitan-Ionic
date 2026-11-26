@@ -1,37 +1,35 @@
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
-import { Injectable, signal } from '@angular/core';
-
-type Theme = 'light' | 'dark';
-const key = 'garagetitan-ionic-theme';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import type { ThemeMode } from './workspace/model';
+import { WorkspaceStore } from './workspace/store';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  readonly dark = signal(false);
-  private preference: Theme | null = null;
+  private readonly store = inject(WorkspaceStore);
   private readonly system = matchMedia('(prefers-color-scheme: dark)');
+  private readonly systemDark = signal(this.system.matches);
+  private readonly fallback = signal<ThemeMode>('system');
+  readonly preference = computed(() => this.store.unavailable() ? this.fallback() : this.store.data().theme);
+  readonly dark = computed(() => this.preference() === 'system' ? this.systemDark() : this.preference() === 'dark');
 
   constructor() {
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved === 'light' || saved === 'dark') this.preference = saved;
-    } catch { /* The app remains usable when storage is unavailable. */ }
-    this.apply();
-    this.system.addEventListener('change', () => this.apply());
+    this.system.addEventListener('change', event => this.systemDark.set(event.matches));
+    effect(() => {
+      const dark = this.dark();
+      document.documentElement.classList.toggle('ion-palette-dark', dark);
+      if (Capacitor.getPlatform() === 'android') {
+        const style = dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
+        void SystemBars.setStyle({ style }).catch(error => console.warn('No se pudo ajustar la barra del sistema', error));
+      }
+    });
   }
 
-  toggle(): void {
-    this.preference = this.dark() ? 'light' : 'dark';
-    try { localStorage.setItem(key, this.preference); } catch { /* Session preference still applies. */ }
-    this.apply();
+  async toggle(): Promise<void> {
+    await this.set(this.dark() ? 'light' : 'dark').catch(() => {});
   }
 
-  private apply(): void {
-    const dark = this.preference === null ? this.system.matches : this.preference === 'dark';
-    this.dark.set(dark);
-    document.documentElement.classList.toggle('ion-palette-dark', dark);
-    if (Capacitor.getPlatform() === 'android') {
-      const style = dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
-      void SystemBars.setStyle({ style }).catch(error => console.warn('No se pudo ajustar la barra del sistema', error));
-    }
+  async set(theme: ThemeMode): Promise<void> {
+    if (this.store.unavailable()) this.fallback.set(theme);
+    else await this.store.update(current => ({ ...current, theme }));
   }
 }

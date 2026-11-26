@@ -1,0 +1,176 @@
+{
+  "vehiculos": [
+    [
+      "rav4",
+      "Toyota RAV4 Hybrid 2019",
+      96240
+    ],
+    [
+      "tucson",
+      "Hyundai Tucson 2019",
+      110820
+    ],
+    [
+      "crv",
+      "Honda CR-V 2021",
+      74680
+    ],
+    [
+      "ranger",
+      "Ford Ranger FX4 2020",
+      122360
+    ],
+    [
+      "sportage",
+      "Kia Sportage 2019",
+      98420
+    ],
+    [
+      "cx5",
+      "Mazda CX-5 2020",
+      85670
+    ],
+    [
+      "xtrail",
+      "Nissan X-Trail 2020",
+      101540
+    ],
+    [
+      "corolla",
+      "Toyota Corolla Hybrid 2020",
+      88430
+    ],
+    [
+      "elantra",
+      "Hyundai Elantra 2017",
+      136750
+    ],
+    [
+      "civic",
+      "Honda Civic",
+      113280
+    ]
+  ],
+  "servicios": [
+    [
+      "aceite-rav4-noviembre",
+      "rav4",
+      "Cambio de aceite y filtro",
+      "2026-11-23"
+    ],
+    [
+      "frenos-tucson",
+      "tucson",
+      "Reemplazo de pastillas de freno delanteras",
+      "2026-11-19"
+    ],
+    [
+      "alineacion-crv",
+      "crv",
+      "Alineación y balanceo",
+      "2026-11-16"
+    ],
+    [
+      "neumaticos-ranger",
+      "ranger",
+      "Cambio de neumáticos",
+      "2026-11-12"
+    ],
+    [
+      "aire-sportage",
+      "sportage",
+      "Mantenimiento del aire acondicionado",
+      "2026-11-08"
+    ],
+    [
+      "bateria-cx5",
+      "cx5",
+      "Reemplazo de batería",
+      "2026-11-02"
+    ],
+    [
+      "bujias-xtrail",
+      "xtrail",
+      "Cambio de bujías",
+      "2026-10-28"
+    ],
+    [
+      "refrigerante-corolla",
+      "corolla",
+      "Cambio de líquido refrigerante",
+      "2026-10-22"
+    ],
+    [
+      "suspension-elantra",
+      "elantra",
+      "Revisión de suspensión",
+      "2026-10-16"
+    ],
+    [
+      "transmision-civic",
+      "civic",
+      "Mantenimiento de transmisión CVT",
+      "2026-10-11"
+    ],
+    [
+      "filtro-rav4",
+      "rav4",
+      "Cambio de filtro de cabina",
+      "2026-10-03"
+    ],
+    [
+      "aceite-crv-septiembre",
+      "crv",
+      "Cambio de aceite y filtro",
+      "2026-09-21"
+    ],
+    [
+      "alineacion-rav4-agosto",
+      "rav4",
+      "Alineación y balanceo",
+      "2026-08-30"
+    ]
+  ],
+  "fotografias": [
+    [
+      "rav4",
+      "Tablero y consola del RAV4"
+    ],
+    [
+      "tucson",
+      "Vista delantera del Tucson"
+    ],
+    [
+      "crv",
+      "Frontal del CR-V"
+    ],
+    [
+      "ranger",
+      "Carrocería de la Ranger"
+    ],
+    [
+      "sportage",
+      "Frente del Sportage"
+    ],
+    [
+      "cx5",
+      "Carrocería del CX-5"
+    ],
+    [
+      "xtrail",
+      "Vista delantera del X-Trail"
+    ],
+    [
+      "corolla",
+      "Carrocería del Corolla"
+    ],
+    [
+      "elantra",
+      "Vista delantera del Elantra"
+    ],
+    [
+      "civic",
+      "Carrocería del Civic"
+    ]
+  ]
+}

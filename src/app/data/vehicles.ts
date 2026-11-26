@@ -1,7 +1,19 @@
+import type { Fuel } from '../workspace/model';
+
 export interface Vehicle {
   readonly id: string;
   readonly name: string;
   readonly km: number;
+  readonly brand?: string;
+  readonly model?: string;
+  readonly year?: number;
+  readonly trim?: string;
+  readonly engine?: string;
+  readonly fuel?: Fuel;
+  readonly plate?: string;
+  readonly notes?: string;
+  readonly archived?: boolean;
+  readonly photoId?: string;
 }
 
 export function vehicleFromInput(id: string, name: string, km: string): Vehicle {

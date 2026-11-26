@@ -36,10 +36,16 @@ export class Navigation {
   // Espera a que el menú escuche los eventos del split-pane antes de aplicar su breakpoint.
   readonly menuReady = signal(false);
   readonly links = [
+    { path: '/inicio', label: 'Inicio', icon: 'home-outline' },
     { path: '/garaje', label: 'Mi garaje', icon: 'car-sport-outline' },
     { path: '/servicios', label: 'Servicios', icon: 'construct-outline' },
+    { path: '/combustible', label: 'Combustible', icon: 'speedometer-outline' },
+    { path: '/gastos', label: 'Gastos y consumo', icon: 'stats-chart-outline' },
+    { path: '/planes', label: 'Planes de mantenimiento', icon: 'calendar-outline' },
+    { path: '/documentos', label: 'Documentos', icon: 'document-text-outline' },
     { path: '/galeria', label: 'Galería', icon: 'images-outline' },
     { path: '/connect', label: 'GarageTitan Connect', icon: 'wifi-outline' },
+    { path: '/configuracion', label: 'Configuración', icon: 'settings-outline' },
     { path: '/tabs/perfil', label: 'Perfil académico', icon: 'school-outline' },
   ];
 }

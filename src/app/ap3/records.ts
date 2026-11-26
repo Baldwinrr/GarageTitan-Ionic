@@ -1,4 +1,10 @@
-export interface ServiceEntry { id: string; vehicleId: string; title: string; date: string }
+import type { Category } from '../workspace/model';
+
+export interface ServiceEntry {
+  id: string; vehicleId: string; title: string; date: string;
+  category?: Category; km?: number; cents?: number; workshop?: string;
+  notes?: string; nextDate?: string; nextKm?: number;
+}
 export interface GaragePhoto { id: string; vehicleId: string; title: string; image: string }
 export interface WorkshopRecords { services: ServiceEntry[]; photos: GaragePhoto[] }
 
