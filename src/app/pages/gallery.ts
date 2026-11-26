@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IonCard, IonFab, IonFabButton, IonIcon, IonList, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
+import { IonCard, IonIcon, IonList, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
 import { Frame } from '../frame';
 import { GarageStore } from '../garage.store';
 import { checkImage, label, maxPhotoBytes } from '../ap3/records';
@@ -11,19 +11,21 @@ import { WorkshopStore } from '../ap3/workshop.store';
 
 @Component({
   selector: 'gt-gallery',
-  imports: [Frame, FormsModule, RouterLink, IonCard, IonFab, IonFabButton, IonIcon, IonList,
+  imports: [Frame, FormsModule, RouterLink, IonCard, IonIcon, IonList,
     IonRefresher, IonRefresherContent, PhotoViewer, PullRefresh],
   template: `
     <gt-frame returnPath="/garaje" returnLabel="Volver al garaje">
       <ion-refresher slot="fixed" gtPullRefresh (reload)="reload()">
         <ion-refresher-content pullingIcon="arrow-down-circle-outline" pullingText="Desliza para actualizar" refreshingText="Leyendo fotos…" />
       </ion-refresher>
-      @if (garage.vehicles().length && !store.unavailable()) {
-        <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-          <ion-fab-button aria-label="Añadir foto" (click)="form.showModal()"><ion-icon name="camera-outline" aria-hidden="true" /></ion-fab-button>
-        </ion-fab>
-      }
-      <header class="page-heading"><h1>Galería</h1></header>
+      <header class="page-heading section-heading">
+        <h1>Galería</h1>
+        @if (garage.vehicles().length && !store.unavailable()) {
+          <button type="button" class="primary-control section-action" (click)="form.showModal()">
+            <ion-icon name="camera-outline" aria-hidden="true" /> Añadir foto
+          </button>
+        }
+      </header>
       <ion-card class="hero catalog-hero">
         <div class="hero-copy"><p class="hero-title">Fotos del garaje</p>
           <p class="hero-caption">{{ store.records().photos.length }} {{ store.records().photos.length === 1 ? 'imagen guardada' : 'imágenes guardadas' }}</p></div>
@@ -47,11 +49,11 @@ import { WorkshopStore } from '../ap3/workshop.store';
             </button>
             @if (removing() === photo.id) {
               <div class="ap3-row-actions">
-                <button type="button" class="text-control" (click)="remove(photo.id)">Confirmar eliminación</button>
+                <button type="button" class="text-control danger-control" (click)="remove(photo.id)">Confirmar eliminación</button>
                 <button type="button" class="text-control" (click)="removing.set(null)">Conservar foto</button>
               </div>
             } @else {
-              <button type="button" class="text-control" (click)="removing.set(photo.id)" [attr.aria-label]="'Eliminar ' + photo.title">Eliminar</button>
+              <button type="button" class="text-control danger-control" (click)="removing.set(photo.id)" [attr.aria-label]="'Eliminar ' + photo.title">Eliminar</button>
             }
             <gt-photo-viewer #viewer [photo]="photo" />
           </ion-card>

@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonCard, IonFab, IonFabButton, IonIcon, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonLabel, IonList, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
+import { IonCard, IonIcon, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonLabel, IonList, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
 import { Frame } from '../frame';
 import { GarageStore } from '../garage.store';
 import { checkDate, label } from '../ap3/records';
@@ -11,19 +11,21 @@ import { WorkshopStore } from '../ap3/workshop.store';
 
 @Component({
   selector: 'gt-services',
-  imports: [Frame, FormsModule, RouterLink, IonCard, IonFab, IonFabButton, IonIcon, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonLabel,
+  imports: [Frame, FormsModule, RouterLink, IonCard, IonIcon, IonItem, IonItemSliding, IonItemOptions, IonItemOption, IonLabel,
     IonList, IonRefresher, IonRefresherContent, PullRefresh],
   template: `
     <gt-frame returnPath="/garaje" returnLabel="Volver al garaje">
       <ion-refresher slot="fixed" gtPullRefresh (reload)="reload()">
         <ion-refresher-content pullingIcon="arrow-down-circle-outline" pullingText="Desliza para actualizar" refreshingText="Leyendo servicios…" />
       </ion-refresher>
-      @if (garage.vehicles().length && !store.unavailable()) {
-        <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-          <ion-fab-button aria-label="Nuevo servicio" (click)="vehicleId = selectedVehicle() ?? ''; form.showModal()"><ion-icon name="add-outline" aria-hidden="true" /></ion-fab-button>
-        </ion-fab>
-      }
-      <header class="page-heading"><h1>Servicios</h1></header>
+      <header class="page-heading section-heading">
+        <h1>Servicios</h1>
+        @if (garage.vehicles().length && !store.unavailable()) {
+          <button type="button" class="primary-control section-action" (click)="vehicleId = selectedVehicle() ?? ''; form.showModal()">
+            <ion-icon name="add-outline" aria-hidden="true" /> Nuevo servicio
+          </button>
+        }
+      </header>
       <ion-card class="hero catalog-hero">
         <div class="hero-copy"><p class="hero-title">Historial de taller</p>
           <p class="hero-caption">{{ rows().length }} {{ rows().length === 1 ? 'servicio registrado' : 'servicios registrados' }}</p></div>
@@ -38,6 +40,7 @@ import { WorkshopStore } from '../ap3/workshop.store';
         <p class="ap3-feedback">Servicios de {{ vehicleName(selectedVehicle() ?? '') }} · <a routerLink="/servicios">Ver todos</a></p>
       }
       <h2>Servicios guardados</h2>
+      <p class="ap3-feedback list-feedback" role="status">{{ status() }}</p>
       @if (!rows().length) { <p class="panel notice">Todavía no hay servicios para mostrar.</p> }
       <ion-list class="ap3-list ap3-service-list" aria-label="Servicios guardados">
         @for (entry of rows(); track entry.id) {
@@ -46,10 +49,10 @@ import { WorkshopStore } from '../ap3/workshop.store';
               <span class="row-icon" slot="start"><ion-icon name="construct-outline" aria-hidden="true" /></span>
               <ion-label><h3>{{ entry.title }}</h3><p>{{ vehicleName(entry.vehicleId) }} · {{ entry.date }}</p>
                 @if (removing() === entry.id) {
-                  <button type="button" class="text-control" (click)="remove(entry.id)">Confirmar eliminación</button>
+                  <button type="button" class="text-control danger-control" (click)="remove(entry.id)">Confirmar eliminación</button>
                   <button type="button" class="text-control" (click)="removing.set(null)">Conservar servicio</button>
                 } @else {
-                  <button type="button" class="text-control" (click)="removing.set(entry.id)" [attr.aria-label]="'Eliminar ' + entry.title">Eliminar</button>
+                  <button type="button" class="text-control danger-control" (click)="removing.set(entry.id)" [attr.aria-label]="'Eliminar ' + entry.title">Eliminar</button>
                 }
               </ion-label>
             </ion-item>
@@ -62,7 +65,6 @@ import { WorkshopStore } from '../ap3/workshop.store';
         }
       </ion-list>
       <button type="button" class="text-control" (click)="reload()">Actualizar servicios</button>
-      <p class="ap3-feedback" role="status">{{ status() }}</p>
       <dialog #form class="ap3-dialog" aria-label="Nuevo servicio" (close)="error.set('')">
         <form class="garage-form" (ngSubmit)="save(form)">
           <h2>Nuevo servicio</h2>

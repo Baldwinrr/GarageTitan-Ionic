@@ -137,11 +137,12 @@ test('garaje secundario crea, edita y elimina con persistencia y confirmación',
   await expect(page).toHaveURL(/\/garaje$/);
   await expect(page.getByRole('tab')).toHaveCount(0);
   await expect(page.getByText('Añade tu primer vehículo para iniciar el registro.')).toBeVisible();
+  await page.getByRole('button', {name:'Añadir vehículo'}).click();
   await page.getByLabel('Nombre').fill('Ford Escape de prueba');
   await page.getByLabel('Kilometraje').fill('178450');
   await page.getByRole('button', { name: 'Guardar vehículo' }).click();
   await page.reload();
-  const record = page.locator('article').filter({ hasText: 'Ford Escape de prueba' });
+  const record = page.locator('.ap3-record').filter({ hasText: 'Ford Escape de prueba' });
   await expect(record).toContainText('178,450 km');
   await record.getByRole('button', { name: 'Editar' }).click();
   await page.getByLabel('Kilometraje').fill('180000');

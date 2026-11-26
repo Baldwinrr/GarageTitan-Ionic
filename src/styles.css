@@ -14,6 +14,8 @@
   --edge: #d9e2d7;
   --soft: #eff3eb;
   --error: #aa332c;
+  --error-surface: #fbe5e0;
+  --on-primary: #fff;
   --shadow: 0 8px 22px #123d3810;
   --ion-font-family: Roboto, system-ui, -apple-system, sans-serif;
   --ion-background-color: var(--bg);
@@ -31,12 +33,14 @@
   --edge: #364c41;
   --soft: #26382f;
   --error: #ffb4a9;
+  --error-surface: #4c2521;
+  --on-primary: #123d38;
   --shadow: 0 8px 22px #0003;
 }
 * { box-sizing: border-box; }
 body { color: var(--ink); background: var(--bg); }
 ion-toolbar { --background: var(--bg); --color: var(--ink); --padding-top: 4px; --padding-bottom: 4px; }
-ion-content { --background: var(--bg); }
+ion-content { --background: var(--bg); --padding-bottom: var(--ion-safe-area-bottom, 0px); }
 .masthead, .page-inner { width: min(100%, 56.25rem); margin-inline: auto; }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: .65rem min(1.125rem, 4vw); }
 .brand, .header-actions { display: flex; align-items: center; gap: min(.6rem, 10px); }
@@ -52,7 +56,7 @@ ion-content { --background: var(--bg); }
 .page-inner { padding: .4rem 1.125rem 1.25rem; }
 .page-heading { margin: .1rem 0 .9rem; }
 .page-heading p, .hero p { margin: 0; }
-h1 { font-size: 2rem; line-height: 1.08; letter-spacing: -.06em; margin: .2rem 0 0; font-weight: 750; }
+h1 { font-size: 2rem; line-height: 1.12; letter-spacing: -.045em; overflow-wrap: anywhere; margin: .2rem 0 0; font-weight: 750; }
 h2 { color: var(--ink); font-size: 1rem; line-height: 1.4; font-weight: 740; margin: 1.05rem 0 .55rem; }
 .hero { position: relative; display: flex; align-items: center; gap: .8rem; overflow: hidden; margin: 0; padding: 1.25rem 1rem; border-radius: 1.5rem; background: radial-gradient(ellipse at 95% 2%, #397763, transparent 75%), linear-gradient(115deg,#0d302c,#235f51); color: #fff; box-shadow: 0 8px 20px #123d3824; isolation: isolate; }
 .hero::after { content: ""; position: absolute; z-index: -1; width: 17rem; height: 17rem; right: -7rem; top: -7rem; border-radius: 50%; border: 1px solid #fff3; box-shadow: 0 0 0 1.125rem #ffffff12, 0 0 0 2.3rem #ffffff10, 0 0 0 3.45rem #ffffff0a; transform: rotate(-22deg) scaleX(.78); }
@@ -73,6 +77,7 @@ ion-label p { font-size: .8rem !important; line-height: 1.36 !important; color: 
 .code-mark { font-size: .82rem; font-weight: 760; }
 .secondary-link { display: flex; align-items: center; gap: .7rem; padding: .7rem .75rem; color: var(--ink); text-decoration: none; margin-top: .85rem; min-height: 44px; }
 .secondary-link .row-icon { margin: 0; }
+.secondary-link > span:not(.row-icon) { min-width: 0; overflow-wrap: anywhere; }
 .secondary-link strong, .secondary-link small { display: block; }
 .secondary-link small { color: var(--muted); margin-top: .18rem; }
 .link-arrow { margin-inline-start: auto; flex: none; color: var(--primary); }
@@ -95,19 +100,19 @@ ion-tab-bar {
   --border: 0;
 }
 ion-tab-button { --background: var(--paper); --color: var(--muted); --color-selected: var(--primary); --padding-start: .08rem; --padding-end: .08rem; min-height: max(48px, 3.3rem); }
-ion-tab-button ion-label { background-color: var(--paper); color: var(--muted); font-size: min(.69rem, 3.85vw); font-weight: 680; margin: .16rem 0 0; line-height: 1.18; white-space: normal; overflow-wrap: anywhere; }
+ion-tab-button ion-label { color: var(--muted); font-size: min(.76rem, 3.85vw); font-weight: 680; margin: .16rem 0 0; line-height: 1.18; white-space: normal; overflow-wrap: anywhere; }
 .tab-selected ion-label { color: var(--primary); }
 .tab-icon { display: grid; place-items: center; width: 2.8rem; height: 1.55rem; border-radius: 1rem; font-size: 1.1rem; }
-.tab-selected .tab-icon, ion-tab-button[aria-selected="true"] .tab-selected ion-label { color: var(--primary); }
-.tab-icon { background: var(--tint); }
+.tab-selected .tab-icon { background: var(--tint); color: var(--primary); }
 :focus-visible, ion-item::part(native):focus-visible, ion-tab-button::part(native):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: .5rem; }
 .garage-form, .garage-record, .notice { padding: .85rem; margin-top: .7rem; }
 .garage-form h2, .garage-record h3 { margin-top: 0; }
 .garage-form label { display: block; margin-bottom: .6rem; font-size: .9rem; font-weight: 650; }
-.garage-form input { display: block; width: 100%; margin-top: .3rem; min-height: 44px; padding: .6rem; border: 1px solid var(--edge); border-radius: .7rem; background: var(--bg); color: var(--ink); font: inherit; }
+.garage-form input, .garage-form select { display: block; width: 100%; margin-top: .3rem; min-height: 44px; padding: .6rem; border: 1px solid var(--edge); border-radius: .7rem; background: var(--bg); color: var(--ink); font: inherit; scroll-margin-block: 1rem; }
 .form-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .primary-control, .text-control { min-height: 44px; padding: .5rem .8rem; border-radius: .7rem; font: inherit; font-size: .87rem; font-weight: 700; cursor: pointer; }
-.primary-control { background: #123d38; color: white; }
+.primary-control { background: var(--primary); color: var(--on-primary); }
+.danger-control.danger-control { background: var(--error-surface); color: var(--error); }
 .text-control { background: var(--soft); color: var(--primary); margin: .15rem; }
 .form-error { color: var(--error); }
 .screen-reader-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -164,20 +169,27 @@ ion-menu-button { --color: var(--primary); }
 .ap3-row { display: flex; align-items: center; width: 100%; min-height: 64px; padding: .65rem .8rem; text-align: start; background: transparent; color: var(--ink); cursor: pointer; user-select: none; touch-action: pan-y; }
 .ap3-row strong, .ap3-photo-preview strong { display: block; overflow-wrap: anywhere; }
 .ap3-row small, .ap3-photo-preview small { display: block; color: var(--muted); margin-top: .18rem; }
-.ap3-row-actions { padding: .35rem .55rem; border-top: 1px solid var(--edge); }
-.ap3-row-actions p { margin: .4rem; }
+.ap3-row-actions { display: flex; flex-wrap: wrap; gap: .3rem; padding: .42rem .65rem; border-top: 1px solid var(--edge); }
+.ap3-row-actions .text-control { margin: 0; }
+.ap3-row-actions p { flex: 1 0 100%; margin: .35rem 0; }
 .ap3-feedback { color: var(--muted); font-size: .9rem; line-height: 1.5; }
 .ap3-list + .text-control { margin-block-start: .85rem; }
-ion-fab { margin-inline-end: .9rem; margin-bottom: calc(.9rem + var(--ion-safe-area-bottom, 0px)); }
-ion-fab-button { --background: #123d38; --background-hover: #235f51; --color: #fff; }
-gt-services .page-inner, gt-gallery .page-inner { padding-block-end: 5.5rem; }
-.ap3-dialog { color: var(--ink); background: var(--paper); width: min(92vw, 490px); max-height: 88dvh; padding: .9rem; border: 1px solid var(--edge); border-radius: 1.25rem; box-shadow: 0 22px 62px #0004; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
+.section-heading h1 { margin: 0; }
+.section-action, .garage-add { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.section-action ion-icon, .garage-add ion-icon { flex: none; font-size: 1.25em; }
+.garage-add { width: 100%; min-height: 48px; border-radius: 1rem; }
+.garage-list .ap3-row strong { font-size: 1rem; line-height: 1.3; }
+.garage-list .ap3-row small { font-size: .83rem; line-height: 1.35; }
+.list-feedback:not(:empty) { padding: .6rem .75rem; border-radius: .7rem; background: var(--soft); }
+.list-feedback:empty { margin: 0; }
+.ap3-dialog { color: var(--ink); background: var(--paper); width: min(calc(100% - 2rem), 490px); max-height: calc(100dvh - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px) - 2rem); padding: 1rem; overflow: auto; border: 1px solid var(--edge); border-radius: 1.25rem; box-shadow: 0 22px 62px #0004; }
 .ap3-dialog::backdrop { background: #0c211dc4; }
-.ap3-dialog h2 { font-size: 1.12rem; margin: 0 0 .5rem; }
+.ap3-dialog h2 { font-size: 1.25rem; margin: 0 0 .65rem; }
+.ap3-dialog-head h2 { margin: 0; flex: 1 1 10rem; }
 .ap3-dialog .garage-form { margin: 0; padding: .3rem; }
 .ap3-actions { display: grid; gap: .3rem; }
 .ap3-actions .text-control { text-align: start; }
-.garage-form select { display: block; width: 100%; min-height: 44px; margin-top: .3rem; padding: .55rem; border: 1px solid var(--edge); border-radius: .7rem; background: var(--bg); color: var(--ink); font: inherit; }
 .ap3-gallery-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
 .ap3-photo-card { overflow: hidden; margin: 0; color: var(--ink); }
 .ap3-photo-card > .text-control { margin: .3rem .7rem .6rem; }

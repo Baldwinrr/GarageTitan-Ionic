@@ -25,6 +25,7 @@ test('Connect en navegador explica el requisito Android y vuelve al garaje', asy
 
 test('Compartir abre los datos de una ficha guardada y explica el límite de transferencia', async ({ page }) => {
   await page.goto('/garaje');
+  await page.getByRole('button', {name:'Añadir vehículo'}).click();
   await page.getByLabel('Nombre').fill('Ficha QA Web');
   await page.getByLabel('Kilometraje').fill('42600');
   await page.getByRole('button', { name: 'Guardar vehículo' }).click();

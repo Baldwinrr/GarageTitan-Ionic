@@ -7,6 +7,7 @@ const targets = ['ion-card', 'ion-list', 'ion-refresher'];
 
 async function vehicle(page: Page) {
   await page.goto('/garaje');
+  await page.getByRole('button', {name:'Añadir vehículo'}).click();
   await page.getByLabel('Nombre').fill('Cobre QA');
   await page.getByLabel('Kilometraje').fill('42600');
   await page.getByRole('button', { name: 'Guardar vehículo' }).click();
@@ -22,11 +23,11 @@ test('tres interfaces hidratadas, CRUD de servicios y navegación lateral', asyn
   await expect(row).toBeVisible();
   for (const [route, screen, extra] of [
     ['garaje', 'gt-garage', 'ion-item-sliding'],
-    ['servicios', 'gt-services', 'ion-fab'],
-    ['galeria', 'gt-gallery', 'ion-fab'],
+    ['servicios', 'gt-services', null],
+    ['galeria', 'gt-gallery', null],
   ]) {
     await page.goto('/' + route);
-    for (const tag of [...targets, extra])
+    for (const tag of extra ? [...targets, extra] : targets)
       await expect(page.locator(`${screen} ${tag}.hydrated`).first()).toBeAttached();
   }
   const menu = page.locator('ion-menu');
@@ -89,7 +90,12 @@ test('el gesto largo abre acciones; deslizamiento y confirmación eliminan una f
   const dialog = page.getByRole('dialog',{name:'Acciones del vehículo'});
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button',{name:'Editar vehículo'}).click();
-  await expect(page.getByRole('heading',{name:'Editar vehículo'})).toBeVisible();
+  const editor = page.getByRole('dialog', {name:'Editar vehículo'});
+  await expect(editor.getByRole('button', {name:'Cerrar formulario'})).toBeFocused();
+  await editor.getByLabel('Nombre').fill('Cambio descartado');
+  await editor.getByRole('button', {name:'Cancelar edición'}).click();
+  await expect(editor).toBeHidden();
+  await expect(row).toContainText('Cobre QA');
   await row.scrollIntoViewIfNeeded();
   const box = (await row.boundingBox())!;
   const point = { x:box.x+box.width*.78, y:box.y+box.height*.5 };
