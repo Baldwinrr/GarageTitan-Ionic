@@ -48,7 +48,7 @@ import { type Vehicle, vehicleFromInput } from '../data/vehicles';
                   <div class="ap3-record-content">
                     <button type="button" class="ap3-row" gtLongPress (gtLongPress)="openActions(vehicle, actions)"
                       (click)="consult(vehicle)" [attr.aria-label]="'Consultar ' + vehicle.name">
-                      @if (photo(vehicle.photoId); as image) { <img class="workspace-vehicle-thumb" [src]="image" alt="" /> }
+                      @if (photo(vehicle.photoId); as image) { <img loading="lazy" decoding="async" class="workspace-vehicle-thumb" [src]="image" alt="" /> }
                       @else { <span class="row-icon"><ion-icon name="car-outline" aria-hidden="true" /></span> }
                       <span><strong>{{ vehicle.name }}</strong><small>{{ vehicle.km | number }} km</small></span>
                     </button>
@@ -107,7 +107,7 @@ import { type Vehicle, vehicleFromInput } from '../data/vehicles';
             <label>Notas <textarea name="notes" [(ngModel)]="draft.notes" maxlength="2000"></textarea></label>
             @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
             <div class="form-actions">
-              <button class="primary-control" type="submit">Guardar vehículo</button>
+              <button class="primary-control" type="submit" [disabled]="saving()">Guardar vehículo</button>
               <button class="text-control" type="button" (click)="editor.close()">{{ editing() ? 'Cancelar edición' : 'Cancelar' }}</button>
             </div>
           </form>
@@ -153,8 +153,12 @@ export class Garage {
   readonly removing = signal<string | null>(null);
   name = '';
   km = '';
+  private draftRevision = -1;
+  readonly saving = signal(false);
 
   async submit(editor: HTMLDialogElement): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true);
     try {
       if (!await this.store.reload()) throw new Error('No se pudo leer el garaje.');
       const id = this.editing();
@@ -162,13 +166,16 @@ export class Garage {
       const previous = this.store.vehicles().find(row => row.id === id);
       const vehicle = { ...previous, ...vehicleFromInput(id ?? crypto.randomUUID(), this.name, this.km.trim()),
         ...this.draft, year: reading(this.year, 'Año') };
-      await this.store.save(id ? this.store.vehicles().map(row => row.id === id ? vehicle : row) : [...this.store.vehicles(), vehicle]);
+      await this.store.save(id ? this.store.vehicles().map(row => row.id === id ? vehicle : row) : [...this.store.vehicles(), vehicle],
+        id ? this.draftRevision : undefined);
       editor.close();
       this.status.set('Vehículo guardado.');
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo guardar.'); }
+    finally { this.saving.set(false); }
   }
 
   edit(vehicle: Vehicle | null, editor: HTMLDialogElement): void {
+    this.draftRevision = this.workshop.version();
     this.editing.set(vehicle?.id ?? null);
     this.name = vehicle?.name ?? '';
     this.year = vehicle?.year ? String(vehicle.year) : '';

@@ -51,3 +51,18 @@ test('una transcripción de Android con símbolo monetario alimenta el borrador 
   assert.equal(parseDictation('Revisión por RD$2,500.50 en 96240 km').cost, '2500.50');
   assert.equal(parseDictation('Cambiar frenos sin importe').cost, '');
 });
+
+test('el informe de una ficha larga pagina el historial sin desbordar palabras ni glifos', async () => {
+  const { historyPdf } = await import('../src/app/workspace/pdf.ts');
+  const { PDFDocument } = await import('pdf-lib');
+  const vehicle = { id: 'v', name: 'Registro de vehículo 🚘', km: 85600 };
+  const entries = Array.from({ length: 75 }, (_, number) => ({
+    id: 's' + number, vehicleId: 'v', title: 'Cambio de aceite ' + number, date: '2026-11-07',
+    notes: 'Revisión de componentes. ' + 'textoextensosinpausas'.repeat(15),
+    cents: 150005,
+  }));
+  const pdf = await historyPdf(vehicle, entries);
+  const parsed = await PDFDocument.load(await pdf.arrayBuffer());
+  assert.match(parsed.getTitle() ?? '', /Historial de mantenimiento/);
+  assert.ok(parsed.getPageCount() > 5);
+});

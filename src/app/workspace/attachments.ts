@@ -4,15 +4,7 @@ import { dataUrl, exportFile, isAndroid, platform, transferFile } from './platfo
 import { WorkspaceStore } from './store';
 import { maxAttachment, mimeTypes } from './validation';
 
-export async function verifyFile(file: Blob): Promise<void> {
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  const header = new TextDecoder('ascii').decode(bytes);
-  const valid = file.type === 'application/pdf' ? header.startsWith('%PDF-')
-    : file.type === 'image/png' ? bytes[0] === 137 && header.slice(1, 4) === 'PNG'
-      : file.type === 'image/jpeg' ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
-        : file.type === 'image/webp' && header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP';
-  if (!valid) throw new Error('El contenido no coincide con el formato del adjunto.');
-}
+import { verifyFile } from './media';
 
 @Component({
   selector: 'gt-attachment-list',
@@ -53,7 +45,7 @@ export class AttachmentList {
 
   choose(input: HTMLInputElement) {
     if (!isAndroid) { input.click(); return; }
-    void this.add(transferFile(platform.openFile({ mime: '*/*', limit: maxAttachment })));
+    void this.add(transferFile(platform.openFile({ mime: '*/*', mimeTypes, limit: maxAttachment })));
   }
 
   camera() { void this.add(transferFile(platform.takePhoto()), 'Fotografía.jpg'); }

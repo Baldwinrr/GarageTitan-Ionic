@@ -169,6 +169,12 @@ public final class GaragePlatformPlugin extends Plugin implements SensorEventLis
     @PluginMethod public void openFile(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType(call.getString("mime", "*/*"));
+        JSArray types = call.getArray("mimeTypes");
+        if (types != null && types.length() > 0 && types.length() <= 10) {
+            String[] values = new String[types.length()];
+            for (int i = 0; i < values.length; i++) values[i] = types.optString(i);
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, values);
+        }
         launch(call, intent, "opened");
     }
 
@@ -376,6 +382,6 @@ public final class GaragePlatformPlugin extends Plugin implements SensorEventLis
             call.reject("Android no permitió programar los avisos.");
             return;
         }
-        call.resolve();
+        call.resolve(new JSObject().put("visible", ReminderJob.canNotify(getContext())));
     }
 }

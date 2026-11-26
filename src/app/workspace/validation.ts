@@ -28,9 +28,9 @@ function optionalInteger(value: unknown, max: number, minimum = 0) {
   if (value !== undefined) integer(value, max, minimum);
 }
 
-function date(value: string, history = false) {
+function date(value: string, latest?: string) {
   checkDate(value);
-  requireThat(!history || value <= today(), 'La fecha de un registro histórico no puede ser futura.');
+  requireThat(!latest || value <= latest, 'La fecha de un registro histórico no puede ser futura.');
 }
 
 function unique<T extends { id: string }>(rows: T[]) {
@@ -43,7 +43,8 @@ function unique<T extends { id: string }>(rows: T[]) {
   return keys;
 }
 
-export function validateWorkspace(data: Workspace): void {
+export function validateWorkspace(data: Workspace, previous?: Workspace): void {
+  const latest = today();
   requireThat(data && typeof data.reminders === 'boolean' && typeof data.primary === 'string' && ['system', 'light', 'dark'].includes(data.theme), 'Preferencias locales inválidas.');
   const vehicles = unique(data.vehicles);
   const services = unique(data.services);
@@ -73,7 +74,7 @@ export function validateWorkspace(data: Workspace): void {
     requireThat(row.photoId === undefined || photoById.get(row.photoId)?.vehicleId === row.id, 'La portada debe pertenecer al vehículo.');
   }
   for (const row of data.services) {
-    label(row.title); date(row.date, row.category !== undefined || row.km !== undefined);
+    label(row.title); date(row.date, row.category !== undefined || row.km !== undefined ? latest : undefined);
     if (row.nextDate !== undefined) {
       date(row.nextDate);
       requireThat(row.nextDate >= row.date, 'El próximo servicio no puede ser anterior al actual.');
@@ -86,7 +87,7 @@ export function validateWorkspace(data: Workspace): void {
   }
   const refillKeys = new Set<string>();
   for (const row of data.fuel) {
-    date(row.date, true);
+    date(row.date, latest);
     integer(row.km, 9_999_999); integer(row.cents, 999_999_900, 1); integer(row.ml, 9_999_999_000, 1);
     requireThat(fuels.includes(row.fuel) && row.fuel !== 'Eléctrico' && typeof row.full === 'boolean', 'Repostaje inválido.');
     text(row.station, 120);
@@ -108,10 +109,10 @@ export function validateWorkspace(data: Workspace): void {
     requireThat(categories.includes(row.category) && (row.intervalKm || row.intervalMonths), 'Define al menos un intervalo de mantenimiento.');
     optionalInteger(row.intervalKm, 9_999_999, 1); optionalInteger(row.intervalMonths, 120, 1);
     optionalInteger(row.baseKm, 9_999_999);
-    if (row.baseDate !== undefined) date(row.baseDate, true);
+    if (row.baseDate !== undefined) date(row.baseDate, latest);
   }
   for (const row of data.documents) {
-    label(row.title); date(row.date, true); text(row.notes, 2000);
+    label(row.title); date(row.date, latest); text(row.notes, 2000);
     requireThat(documentTypes.includes(row.type), 'Tipo de documento inválido.');
     if (row.expiry !== undefined) {
       date(row.expiry);
@@ -119,8 +120,9 @@ export function validateWorkspace(data: Workspace): void {
     }
   }
   let bytes = 0;
+  const oldPhotos = previous ? new Map(previous.photos.map(row => [row.id, row])) : undefined;
   for (const row of data.photos) {
-    label(row.title); checkImage(row.image);
+    if (oldPhotos?.get(row.id) !== row) { label(row.title); checkImage(row.image); }
     bytes += row.image.length;
   }
   for (const row of data.attachments) {

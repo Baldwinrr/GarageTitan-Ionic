@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonCard, IonIcon } from '@ionic/angular/standalone';
@@ -6,7 +7,7 @@ import { Frame } from '../frame';
 import { label } from '../ap3/records';
 import { AttachmentList } from './attachments';
 import { categories, documentTypes, fuels, type Category, type DocumentType, type Fuel, type LogEntry, type LogKind } from './model';
-import { due, dueAt, fixed, money, reading, today } from './rules';
+import { dueAt, fixed, maintenanceBases, money, plannedDue, reading, today } from './rules';
 import { WorkspaceStore } from './store';
 
 type Field = { name: string; label: string; input?: 'text' | 'date' | 'numeric' | 'decimal' | 'check' | 'multiline'; required?: boolean; values?: readonly string[] };
@@ -122,9 +123,11 @@ const forms: Record<LogKind, { title: string; singular: string; icon: string; de
 })
 export class LogPage {
   readonly store = inject(WorkspaceStore);
-  readonly kind: LogKind = inject(ActivatedRoute).snapshot.data['kind'];
+  private readonly route = inject(ActivatedRoute);
+  readonly kind: LogKind = this.route.snapshot.data['kind'];
   readonly form = forms[this.kind];
   readonly vehicle = signal('');
+  private readonly bases = computed(() => maintenanceBases(this.store.data().services));
   readonly query = signal('');
   readonly removing = signal('');
   readonly status = signal('');
@@ -137,13 +140,21 @@ export class LogPage {
     .filter(row => !('type' in row) || `${row.title} ${row.type}`.toLowerCase().includes(this.query().trim().toLowerCase()))
     .sort((a, b) => ('date' in b ? b.date : '').localeCompare('date' in a ? a.date : '')));
   editing = '';
+  private draftRevision = -1;
   draft: Record<string, string> = {};
   tankFull = false;
 
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => this.vehicle.set(params.get('vehiculo') ?? ''));
+  }
+
   edit(item: LogEntry | null, dialog: HTMLDialogElement) {
+    this.draftRevision = this.store.version();
     this.editing = item?.id ?? '';
     this.error.set('');
-    this.draft = { vehicleId: this.vehicle() || this.store.data().primary || this.active()[0]?.id || '',
+    const preferred = this.vehicle() || this.store.data().primary;
+    const active = this.active();
+    this.draft = { vehicleId: active.find(row => row.id === preferred)?.id || active[0]?.id || '',
       date: today(), fuel: 'Gasolina', category: 'General', type: 'Seguro' };
     if (item) this.draft = { ...this.draft, ...Object.fromEntries(Object.entries(item).map(([key, value]) => [key, String(value ?? '')])) };
     this.tankFull = item !== null && 'full' in item && item.full;
@@ -167,7 +178,7 @@ export class LogPage {
     const data = this.store.data();
     const vehicle = data.vehicles.find(row => row.id === item.vehicleId);
     if (!vehicle) return 'Vehículo no disponible';
-    const alert = due(item, vehicle, data.services);
+    const alert = plannedDue(item, vehicle, this.bases());
     return [item.category, alert.status, alert.date, alert.km === undefined ? '' : alert.km.toLocaleString('es-DO') + ' km'].filter(Boolean).join(' · ');
   }
 
@@ -179,7 +190,9 @@ export class LogPage {
       const d = this.draft;
       const base = { id: this.editing || crypto.randomUUID(), vehicleId: d['vehicleId'] ?? '' };
       const name = d['title'] ?? '';
-      const version = this.store.version();
+      const version = this.editing ? this.draftRevision : undefined;
+      if (!this.editing && !this.active().some(vehicle => vehicle.id === base.vehicleId))
+        throw new Error('Selecciona un vehículo activo.');
       if (this.kind === 'fuel') {
         const row = { ...base, date: d['date'] ?? '', km: fixed(d['km'] ?? '', 0, 'Kilometraje'),
           ml: fixed(d['liters'] ?? '', 3, 'Litros', 1), cents: fixed(d['cost'] ?? '', 2, 'Importe', 1),

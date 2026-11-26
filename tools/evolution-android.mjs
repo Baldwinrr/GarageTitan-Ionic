@@ -11,7 +11,7 @@ const app = 'com.garagetitan.ionic.evolution';
 if (!serial) throw new Error('Indica ANDROID_SERIAL del emulador aislado.');
 const run = (...args) => execFileSync(adb, ['-s', serial, ...args], { maxBuffer: 16 * 1024 * 1024 }).toString().trim();
 assert.match(run('emu', 'avd', 'name'), /^GarageTitan_Ionic_Evolucion_QA_API37\b/);
-const out = 'evidence/android';
+const out = (process.env.GARAGE_EVIDENCE_DIR || 'evidence') + '/android';
 mkdirSync(out, { recursive: true });
 const screenshot = name => writeFileSync(`${out}/${name}.png`,
   execFileSync(adb, ['-s', serial, 'exec-out', 'screencap', '-p'], { maxBuffer: 16 * 1024 * 1024 }));

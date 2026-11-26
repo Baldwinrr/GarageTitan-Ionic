@@ -13,7 +13,7 @@ if (!serial) throw new Error('Indica ANDROID_SERIAL del emulador aislado.');
 const bytes = (...args) => execFileSync(adb, ['-s', serial, ...args], { maxBuffer: 64 * 1024 * 1024, timeout: 18000 });
 const run = (...args) => bytes(...args).toString().trim();
 assert.match(run('emu', 'avd', 'name'), /^GarageTitan_Ionic_Evolucion_QA_API37\b/);
-const out = 'evidence/android';
+const out = (process.env.GARAGE_EVIDENCE_DIR || 'evidence') + '/android';
 mkdirSync(out, { recursive: true });
 const screenshot = name => writeFileSync(`${out}/${name}.png`, bytes('exec-out', 'screencap', '-p'));
 run('shell', 'am', 'force-stop', app);

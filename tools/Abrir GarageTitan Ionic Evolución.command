@@ -6,12 +6,12 @@ sdk=${ANDROID_HOME:-"$HOME/Library/Android/sdk"}
 adb="$sdk/platform-tools/adb"
 emulator="$sdk/emulator/emulator"
 avd=GarageTitan_Ionic_Evolucion_QA_API37
-apk="$root/output/GarageTitan-Ionic-1.3.0-debug.apk"
+apk="$root/output/GarageTitan-Ionic-1.3.1.apk"
 app=com.garagetitan.ionic.evolution
 serial=
 
 if [[ ! -x "$adb" || ! -x "$emulator" || ! -f "$apk" ]]; then
-  echo "Comprueba el Android SDK y el APK indicado en las instrucciones de GarageTitan Ionic 1.3.0."
+  echo "Comprueba el Android SDK y el APK indicado en las instrucciones de GarageTitan Ionic 1.3.1."
   exit 1
 fi
 

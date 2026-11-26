@@ -65,6 +65,6 @@ En una ventana de al menos 992 píxeles CSS, `ion-split-pane` mantiene visible e
 
 [Controles multitáctiles del Android Emulator](https://developer.android.com/studio/run/emulator) · [Componentes Ionic](https://ionicframework.com/docs/components)
 
-## Edición Evolución 1.3.0
+## Edición Evolución 1.3.1
 
-La rama local `desarrollo/paridad-ionic` continúa la revisión visual de AP3 con almacenamiento aislado y módulos vehiculares. Consulta [cómo iniciar la edición](docs/evolucion/INICIO.md), [la auditoría inicial](docs/evolucion/AUDITORIA_INICIAL.md) y [las decisiones técnicas](docs/evolucion/TECNOLOGIA.md).
+La rama `estable/evolucion-1.3.1` continúa la revisión visual de AP3 con almacenamiento aislado y módulos vehiculares. Consulta [cómo iniciar la edición](docs/evolucion/INICIO.md), [la auditoría inicial](docs/evolucion/AUDITORIA_INICIAL.md) [las decisiones técnicas](docs/evolucion/TECNOLOGIA.md) y [la auditoría final](docs/evolucion/AUDITORIA_FINAL.md).

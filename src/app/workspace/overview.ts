@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonCard, IonIcon } from '@ionic/angular/standalone';
 import { Frame } from '../frame';
-import { money, totals, consumption, costPerDistance, expenseSummary, today } from './rules';
+import { money, totals, consumption, costPerDistance, expenseSummary, recordsByVehicle, today } from './rules';
 import { upcoming } from './due-alerts';
 import { WorkspaceStore } from './store';
 
@@ -38,7 +38,7 @@ import { WorkspaceStore } from './store';
         <h2>Atención próxima</h2>
         @if (!alerts().length) { <p class="panel notice">No hay vencimientos próximos para tus vehículos activos.</p> }
         @for (alert of alerts().slice(0, 8); track alert.route + alert.id) {
-          <a class="secondary-link panel" [routerLink]="alert.route">
+          <a class="secondary-link panel" [routerLink]="alert.route" [queryParams]="{ vehiculo: alert.vehicleId }">
             <span class="row-icon"><ion-icon name="calendar-outline" aria-hidden="true" /></span>
             <span><strong>{{ alert.label }} · {{ alert.status }}</strong><small>{{ alert.vehicle }} {{ alert.date ? ' · ' + alert.date : '' }} {{ alert.km === undefined ? '' : ' · ' + alert.km + ' km' }}</small></span>
           </a>
@@ -95,7 +95,8 @@ export class Overview {
         <label>Período <select aria-label="Período" [ngModel]="range()" (ngModelChange)="range.set($event)">
           <option value="month">Mes seleccionado</option><option value="year">Año seleccionado</option><option value="all">Todo el historial</option>
         </select></label>
-        @if (range() !== 'all') { <label>Mes de referencia <input type="month" [ngModel]="month()" (ngModelChange)="month.set($event)" /></label> }
+        <label>{{ range() === 'all' ? 'Año del gráfico (elige un mes)' : 'Mes de referencia' }}
+          <input type="month" [ngModel]="month()" (ngModelChange)="$event && month.set($event)" /></label>
       </div>
       <div class="workspace-grid workspace-metrics">
         <ion-card class="panel workspace-card"><p>Total</p><strong>{{ money(totals().total) }}</strong></ion-card>
@@ -119,14 +120,14 @@ export class Overview {
           </div>
         }
       </ion-card>
-      <h2>Por categoría · {{ chartYear() }}</h2>
+      <h2>Por categoría del período</h2>
       <ion-card class="panel workspace-card">
-        @for (group of summary().groups; track group[0]) {
+        @for (group of periodSummary().groups; track group[0]) {
           <div class="workspace-category-row"><span>{{ group[0] }}</span><strong>{{ money(group[1]) }}</strong></div>
-        } @empty { <p>No hay gastos por categoría para este año.</p> }
+        } @empty { <p>No hay gastos por categoría para este período.</p> }
       </ion-card>
       <h2>Rendimiento por vehículo</h2>
-      @for (item of rates(); track item.name) {
+      @for (item of rates(); track item.id) {
         <ion-card class="panel workspace-card">
           <h3>{{ item.name }}</h3><p>{{ item.rate }}</p>
           @if (item.aligned; as aligned) {
@@ -148,15 +149,25 @@ export class Expenses {
   readonly share = computed(() => Math.round(100 * this.totals().workshop / Math.max(1, this.totals().total)));
   readonly chartYear = computed(() => this.month().slice(0, 4) || today().slice(0, 4));
   readonly summary = computed(() => expenseSummary(this.store.data().services, this.store.data().fuel, this.vehicle(), this.chartYear()));
+  readonly periodSummary = computed(() => expenseSummary(this.store.data().services, this.store.data().fuel, this.vehicle(), this.period()));
   readonly monthly = computed(() => {
     const values = this.summary().monthTotals;
     const maximum = Math.max(1, ...values);
     const formatter = new Intl.DateTimeFormat('es-DO', { month: 'short', timeZone: 'UTC' });
     return values.map((total, index) => ({ total, share: 100 * total / maximum, name: formatter.format(new Date(Date.UTC(2024, index, 1))) }));
   });
-  readonly rates = computed(() => this.store.data().vehicles.filter(row => !this.vehicle() || this.vehicle() === row.id).map(row => {
-    const rate = consumption(this.store.data().fuel.filter(item => item.vehicleId === row.id && item.date.startsWith(this.period())));
-    const aligned = costPerDistance(this.store.data().services, this.store.data().fuel, row.id, this.period());
-    return { name: row.name, aligned, rate: rate ? `${rate.rate.toFixed(2)} L/100 km · ${rate.distance} km · ${rate.intervals} intervalos completos` : 'Sin intervalos completos del mismo combustible en este período.' };
-  }));
+  readonly rates = computed(() => {
+    const { vehicles, services, fuel } = this.store.data();
+    const period = this.period();
+    const servicesByVehicle = recordsByVehicle(services, period);
+    const fuelByVehicle = recordsByVehicle(fuel, period);
+    return vehicles.filter(row => !this.vehicle() || this.vehicle() === row.id).map(row => {
+      const refills = fuelByVehicle.get(row.id) ?? [];
+      const rate = consumption(refills);
+      const aligned = costPerDistance(servicesByVehicle.get(row.id) ?? [], refills, row.id, '');
+      return { id: row.id, name: row.name, aligned,
+        rate: rate ? `${rate.rate.toFixed(2)} L/100 km · ${rate.distance} km · ${rate.intervals} intervalos completos` :
+          'Sin intervalos completos del mismo combustible en este período.' };
+    });
+  });
 }

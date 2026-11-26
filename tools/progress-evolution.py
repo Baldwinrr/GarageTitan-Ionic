@@ -17,7 +17,7 @@ for line in (root / 'MASTER_ROADMAP.md').read_text().splitlines():
         assert proof and all((root / path.strip()).exists() for path in proof.split(', ')), key
     groups[key[0]].append((key, name, implemented == 'Sí', verified == 'Completo'))
 
-assert {group: len(rows) for group, rows in groups.items()} == {'P': 23, 'V': 10, 'D': 6, 'A': 3}
+assert {group: len(rows) for group, rows in groups.items()} == {'P': 23, 'V': 14, 'D': 7, 'A': 3}
 all_controls = [row for rows in groups.values() for row in rows]
 
 def score(rows, index):

@@ -41,8 +41,8 @@ public final class ReminderJob extends JobService {
         JobScheduler scheduler = context.getSystemService(JobScheduler.class);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (scheduler == null || manager == null) return false;
-        context.getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("enabled", enabled).putString("queue", json).apply();
         if (!enabled) {
+            context.getSharedPreferences(PREF, MODE_PRIVATE).edit().clear().apply();
             scheduler.cancel(ID);
             manager.cancel(ID);
             return true;
@@ -52,7 +52,18 @@ public final class ReminderJob extends JobService {
                 .setPersisted(true).setPeriodic(12 * 60 * 60 * 1000L).build();
             if (scheduler.schedule(job) != JobScheduler.RESULT_SUCCESS) return false;
         }
+        context.getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("enabled", true).putString("queue", json).apply();
         deliver(context);
+        return true;
+    }
+
+    static boolean canNotify(Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null || !manager.areNotificationsEnabled()) return false;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel channel = manager.getNotificationChannel(CHANNEL);
+            if (channel != null && channel.getImportance() == NotificationManager.IMPORTANCE_NONE) return false;
+        }
         return true;
     }
 
@@ -60,7 +71,7 @@ public final class ReminderJob extends JobService {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) return;
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
-        if (!manager.areNotificationsEnabled()) return;
+        if (!canNotify(context)) return;
         var state = context.getSharedPreferences(PREF, MODE_PRIVATE);
         if (!state.getBoolean("enabled", false)) return;
         var items = new ArrayList<String>();
@@ -84,6 +95,6 @@ public final class ReminderJob extends JobService {
         String title = items.size() + (items.size() == 1 ? " aviso vehicular" : " avisos vehiculares");
         manager.notify(ID, builder.setContentTitle(title).setContentText(items.get(0))
             .setStyle(new Notification.BigTextStyle().bigText(TextUtils.join("\n", items.subList(0, Math.min(5, items.size())))))
-            .setSmallIcon(R.drawable.garage_mark).setContentIntent(target).setOnlyAlertOnce(true).setAutoCancel(true).build());
+            .setSmallIcon(R.drawable.garage_mark).setContentIntent(target).setOnlyAlertOnce(true).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).build());
     }
 }

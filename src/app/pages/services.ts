@@ -129,7 +129,7 @@ import { HistoryTilt } from '../workspace/tilt';
           </div>
           <label>Notas <textarea name="notes" maxlength="2000" [(ngModel)]="notes"></textarea></label>
           @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
-          <div class="form-actions"><button type="submit" class="primary-control">Guardar servicio</button>
+          <div class="form-actions"><button type="submit" class="primary-control" [disabled]="saving()">Guardar servicio</button>
             <button type="button" class="text-control" (click)="form.close()">Cerrar</button></div>
         </form>
       </dialog>
@@ -171,6 +171,8 @@ export class Services {
   title = '';
   date = '';
   editing = '';
+  private draftRevision = -1;
+  readonly saving = signal(false);
   km = '';
   cost = '';
   workshop = '';
@@ -185,6 +187,7 @@ export class Services {
   }
 
   edit(entry: ServiceEntry | null, dialog: HTMLDialogElement) {
+    this.draftRevision = this.workspace.version();
     this.editing = entry?.id ?? '';
     this.vehicleId = entry?.vehicleId ?? this.selectedVehicle() ?? this.workspace.data().primary;
     this.title = entry?.title ?? '';
@@ -214,20 +217,24 @@ export class Services {
   }
 
   async save(dialog: HTMLDialogElement): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true);
     try {
-      if (!await this.store.reload() || !await this.garage.reload()) throw new Error('No se pudo leer el registro local.');
-      if (!this.garage.vehicles().some(row => row.id === this.vehicleId)) throw new Error('Selecciona un vehículo guardado.');
+      if (!await this.store.reload()) throw new Error('No se pudo leer el registro local.');
+      if (!this.garage.vehicles().some(row => row.id === this.vehicleId && (!row.archived || this.editing))) throw new Error('Selecciona un vehículo guardado.');
       if (this.editing && !this.store.records().services.some(row => row.id === this.editing)) throw new Error('El servicio ya no está disponible.');
       const entry = { id: this.editing || crypto.randomUUID(), vehicleId: this.vehicleId, title: label(this.title), date: checkDate(this.date),
         category: this.category, km: reading(this.km, 'Kilometraje'), cents: this.cost.trim() ? fixed(this.cost, 2, 'Importe') : undefined,
         workshop: this.workshop.trim(), notes: this.notes.trim(), nextDate: this.nextDate || undefined, nextKm: reading(this.nextKm, 'Próximo kilometraje') };
       const records = this.store.records();
-      await this.store.save({ ...records, services: [entry, ...records.services.filter(row => row.id !== entry.id)] });
+      await this.store.save({ ...records, services: [entry, ...records.services.filter(row => row.id !== entry.id)] },
+        this.editing ? this.draftRevision : undefined);
       this.title = '';
       this.date = '';
       dialog.close();
       this.status.set('Servicio guardado.');
     } catch (error) { this.error.set((error as Error).message); }
+    finally { this.saving.set(false); }
   }
 
   async remove(id: string): Promise<void> {

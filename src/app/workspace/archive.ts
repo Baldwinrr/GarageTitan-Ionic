@@ -1,8 +1,12 @@
-import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
-import { verifyFile } from './attachments';
+import { strFromU8, strToU8, type Zippable } from 'fflate';
+import { verifyFile } from './media';
 import { dataUrl } from './platform';
 import type { Attachment, ThemeMode, Workspace } from './model';
-import { maxAttachment, validateWorkspace } from './validation';
+import { validateWorkspace } from './validation';
+import { archiveLimit, jsonLimit } from './zip-codec';
+import { zipTask } from './zip-task';
+
+export { archiveLimit };
 
 type FileMeta = { path: string; mime: string; size: number; sha256: string };
 type Payload = Omit<Workspace, 'attachments' | 'photos'> & {
@@ -13,9 +17,6 @@ type Payload = Omit<Workspace, 'attachments' | 'photos'> & {
 const zipType = 'application/zip';
 const identifier = 'GarageTitan-Ionic';
 const version = 1;
-export const archiveLimit = 57 * 1024 * 1024;
-const jsonLimit = 8 * 1024 * 1024;
-const manifestLimit = 512 * 1024;
 
 const digest = async (bytes: Uint8Array<ArrayBuffer>) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
   n => n.toString(16).padStart(2, '0')).join('');
@@ -40,53 +41,41 @@ export async function backup(data: Workspace): Promise<Blob> {
 
   const entries: FileMeta[] = [];
   const archive: Zippable = {};
+  const buffers: ArrayBuffer[] = [];
   for (const file of files) {
     const bytes = new Uint8Array(await file.data.arrayBuffer());
     entries.push({ path: file.path, mime: file.data.type, size: bytes.length, sha256: await digest(bytes) });
+    buffers.push(bytes.buffer);
     archive[file.path] = [bytes, { level: file.path.endsWith('.json') ? 6 : 0 }];
   }
   archive['manifest.json'] = strToU8(JSON.stringify({ format: identifier, version, entries }));
-  const bytes = new Uint8Array(zipSync(archive));
+  const packed = await zipTask({ pack: archive }, buffers);
+  if (!(packed instanceof Uint8Array)) throw new Error('No se pudo generar el ZIP.');
+  const bytes = new Uint8Array(packed);
   if (bytes.length > archiveLimit) throw new Error('El ZIP supera el límite de 57 MB.');
   return new Blob([bytes], { type: zipType });
 }
 
 export async function restore(file: Blob): Promise<{ data: Workspace; theme: ThemeMode }> {
   if (!file.size || file.size > archiveLimit) throw new Error('Selecciona un respaldo ZIP de hasta 57 MB.');
-  const known = /^(manifest\.json|data\.json|photos\/\d{1,3}|attachments\/\d{1,3})$/;
-  const declared = new Map<string, number>();
-  let expanded = 0;
   let unpacked: Record<string, Uint8Array>;
   try {
-    unpacked = unzipSync(new Uint8Array(await file.arrayBuffer()), {
-      filter(entry) {
-        const size = entry.originalSize;
-        const limit = entry.name === 'manifest.json' ? manifestLimit : entry.name === 'data.json' ? jsonLimit : maxAttachment;
-        expanded += size;
-        if (!known.test(entry.name) || declared.has(entry.name) || size < 1 || size > limit ||
-            expanded > archiveLimit + manifestLimit || declared.size >= 1002 ||
-            (entry.compression === 0 && size !== entry.size) || (entry.compression !== 0 && entry.compression !== 8)) {
-          throw new Error('El ZIP contiene entradas inválidas o demasiado grandes.');
-        }
-        declared.set(entry.name, size);
-        return true;
-      },
-    });
+    const buffer = await file.arrayBuffer();
+    const contents = await zipTask({ unpack: new Uint8Array(buffer) }, [buffer]);
+    if (contents instanceof Uint8Array) throw new Error('El ZIP no se pudo descomprimir.');
+    unpacked = contents;
   } catch (error) {
     throw new Error('No se pudo abrir el ZIP. ' + (error as Error).message);
-  }
-  for (const [name, size] of declared) {
-    if (unpacked[name]?.byteLength !== size) throw new Error('El tamaño del archivo descomprimido no coincide.');
   }
   const index = unpacked['manifest.json'];
   if (!index) throw new Error('El ZIP no contiene un manifiesto de GarageTitan Ionic.');
   const manifest = JSON.parse(strFromU8(index)) as { format: string; version: number; entries: FileMeta[] };
   if (manifest?.format !== identifier || manifest.version !== version || !Array.isArray(manifest.entries) ||
-      manifest.entries.length !== declared.size - 1) throw new Error('Formato o versión de respaldo incompatible.');
+      manifest.entries.length !== Object.keys(unpacked).length - 1) throw new Error('Formato o versión de respaldo incompatible.');
   const metadata = new Map<string, FileMeta>();
   for (const entry of manifest.entries) {
     if (!entry || entry.path === 'manifest.json' || metadata.has(entry.path) ||
-        entry.size !== declared.get(entry.path) || !/^[0-9a-f]{64}$/.test(entry.sha256) ||
+        entry.size !== unpacked[entry.path]?.byteLength || !/^[0-9a-f]{64}$/.test(entry.sha256) ||
         typeof entry.mime !== 'string') throw new Error('La lista de integridad no coincide con el ZIP.');
     metadata.set(entry.path, entry);
   }
@@ -100,10 +89,10 @@ export async function restore(file: Blob): Promise<{ data: Workspace; theme: The
     return new Blob([bytes], { type: meta.mime });
   };
   const payload = JSON.parse(await (await checked('data.json')).text()) as Payload;
-  const { photos, attachments, theme, ...rest } = payload;
+  const { photos, attachments, theme, vehicles, services, fuel, plans, documents, primary, reminders } = payload;
   if (!['system', 'light', 'dark'].includes(theme) || !Array.isArray(photos) || !Array.isArray(attachments) ||
       photos.length + attachments.length + 1 !== metadata.size) throw new Error('Los registros no coinciden con los archivos del ZIP.');
-  const data: Workspace = { ...rest, theme, photos: [], attachments: [] };
+  const data: Workspace = { vehicles, services, fuel, plans, documents, primary, reminders, theme, photos: [], attachments: [] };
   for (const [index, row] of photos.entries()) {
     const blob = await checked(`photos/${index}`);
     if (blob.type === 'application/pdf' || blob.size > 1024 * 1024) throw new Error('Formato de fotografía inválido.');

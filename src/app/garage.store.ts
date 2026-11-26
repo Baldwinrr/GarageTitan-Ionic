@@ -10,10 +10,10 @@ export class GarageStore {
 
   reload(): Promise<boolean> { return this.workspace.reload(); }
 
-  save(vehicles: readonly Vehicle[]): Promise<void> {
+  save(vehicles: readonly Vehicle[], expected = this.workspace.version()): Promise<void> {
     return this.workspace.update(current => ({
       ...current, vehicles: [...vehicles],
       primary: vehicles.some(row => row.id === current.primary && !row.archived) ? current.primary : '',
-    }), this.workspace.version());
+    }), expected);
   }
 }

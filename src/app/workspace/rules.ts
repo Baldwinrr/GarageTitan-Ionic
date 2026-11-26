@@ -3,7 +3,8 @@ import type { Vehicle } from '../data/vehicles.ts';
 import type { FuelEntry, Plan } from './model.ts';
 
 export const today = () => new Date().toLocaleDateString('sv-SE');
-export const money = (cents: number) => new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(cents / 100);
+const currency = new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' });
+export const money = (cents: number) => currency.format(cents / 100);
 
 export function fixed(value: string, places: number, caption: string, minimum = 0): number {
   const raw = value.trim().replace(',', '.');
@@ -29,10 +30,34 @@ export function addMonths(date: string, months: number): string {
   return start.toISOString().slice(0, 10);
 }
 
+type MaintenanceBase = { date?: string; km?: number; latest?: ServiceEntry };
+
+function categoryKey(vehicle: string, category: string) {
+  return JSON.stringify([vehicle, category]);
+}
+
+export function maintenanceBases(services: readonly ServiceEntry[]): Map<string, MaintenanceBase> {
+  const bases = new Map<string, MaintenanceBase>();
+  for (const row of services) {
+    const key = categoryKey(row.vehicleId, row.category ?? 'General');
+    const base = bases.get(key) ?? {};
+    if (!base.date || row.date > base.date) base.date = row.date;
+    if (row.km !== undefined && (base.km === undefined || row.km > base.km)) base.km = row.km;
+    const latest = base.latest;
+    if (!latest || row.date > latest.date || (row.date === latest.date && (row.km ?? -1) > (latest.km ?? -1))) base.latest = row;
+    bases.set(key, base);
+  }
+  return bases;
+}
+
 export function due(plan: Plan, vehicle: Vehicle, services: readonly ServiceEntry[], now = today()) {
-  const matching = services.filter(row => row.vehicleId === vehicle.id && row.category === plan.category);
-  const baseDate = [plan.baseDate, ...matching.map(row => row.date)].filter(Boolean).sort().at(-1);
-  const baseKm = Math.max(plan.baseKm ?? -1, ...matching.map(row => row.km ?? -1));
+  return plannedDue(plan, vehicle, maintenanceBases(services), now);
+}
+
+export function plannedDue(plan: Plan, vehicle: Vehicle, bases: ReadonlyMap<string, MaintenanceBase>, now = today()) {
+  const latest = bases.get(categoryKey(vehicle.id, plan.category));
+  const baseDate = (plan.baseDate ?? '') > (latest?.date ?? '') ? plan.baseDate : latest?.date;
+  const baseKm = Math.max(plan.baseKm ?? -1, latest?.km ?? -1);
   return dueAt(plan.intervalMonths && baseDate ? addMonths(baseDate, plan.intervalMonths) : undefined,
     plan.intervalKm && baseKm >= 0 ? baseKm + plan.intervalKm : undefined, vehicle.km, now);
 }
@@ -100,4 +125,15 @@ export function costPerDistance(services: readonly ServiceEntry[], fuel: readonl
   const km = end.km - start.km;
   const cents = items.filter(row => row.date > start.date && row.date <= end.date).reduce((sum, row) => sum + (row.cents ?? 0), 0);
   return { km, centsPerKm: cents / km, from: start.date, until: end.date };
+}
+
+export function recordsByVehicle<T extends { vehicleId: string; date: string }>(rows: readonly T[], period = ''): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    if (!row.date.startsWith(period)) continue;
+    const group = groups.get(row.vehicleId);
+    if (group) group.push(row);
+    else groups.set(row.vehicleId, [row]);
+  }
+  return groups;
 }

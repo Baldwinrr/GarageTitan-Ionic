@@ -1,3 +1,4 @@
+import { checkImageHeader } from './media';
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 interface FileHandle { token: string; size: number; mime: string }
@@ -7,7 +8,7 @@ interface GaragePlatform {
   readPart(options: { token: string; offset: number }): Promise<{ content: string }>;
   deleteTransfer(options: { token: string }): Promise<void>;
   saveFile(options: { token: string; name: string; mime: string }): Promise<{ saved?: boolean }>;
-  openFile(options: { mime: string; limit: number }): Promise<FileHandle | { cancelled: true }>;
+  openFile(options: { mime: string; mimeTypes?: string[]; limit: number }): Promise<FileHandle | { cancelled: true }>;
   takePhoto(): Promise<FileHandle | { cancelled: true }>;
   viewFile(options: { token: string; name: string; mime: string }): Promise<void>;
   notificationSettings(): Promise<void>;
@@ -20,7 +21,7 @@ interface GaragePlatform {
   haptic(): Promise<void>;
   addListener(name: 'acceleration', callback: (event: { x: number; y: number; z: number }) => void): Promise<PluginListenerHandle>;
   enableReminders(): Promise<{ granted: boolean }>;
-  setReminders(options: { enabled: boolean; alerts: { label: string; date: string; soonByKm: boolean }[] }): Promise<void>;
+  setReminders(options: { enabled: boolean; alerts: { label: string; date: string; soonByKm: boolean }[] }): Promise<{ visible: boolean }>;
 }
 
 export const platform = registerPlugin<GaragePlatform>('GaragePlatform');
@@ -86,6 +87,7 @@ export function dataUrl(data: Blob): Promise<string> {
 
 export async function photoFromBlob(data: Blob, limit: number): Promise<string> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(data.type)) throw new Error('Elige una imagen PNG, JPEG o WebP.');
+  await checkImageHeader(data);
   const bitmap = await createImageBitmap(data).catch(() => { throw new Error('La imagen no se puede abrir.'); });
   try {
     if (data.size <= limit) return dataUrl(data);

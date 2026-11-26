@@ -45,7 +45,7 @@ import { WorkshopStore } from '../ap3/workshop.store';
         @for (photo of store.records().photos; track photo.id) {
           <ion-card class="panel ap3-photo-card" role="listitem">
             <button type="button" class="ap3-photo-preview" (click)="viewer.open()" [attr.aria-label]="'Ampliar ' + photo.title">
-              <img [src]="photo.image" alt="" />
+              <img loading="lazy" decoding="async" [src]="photo.image" alt="" />
               <span><strong>{{ photo.title }}</strong><small>{{ vehicleName(photo.vehicleId) }}</small></span>
               <ion-icon name="expand-outline" aria-hidden="true" />
             </button>

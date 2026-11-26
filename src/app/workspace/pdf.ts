@@ -1,11 +1,12 @@
 import { PDFDocument, PDFName, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import type { Vehicle } from '../data/vehicles';
 import type { ServiceEntry } from '../ap3/records';
-import { money, today } from './rules';
+import { money, today } from './rules.ts';
 
 export async function historyPdf(vehicle: Vehicle, entries: readonly ServiceEntry[]): Promise<Blob> {
   const doc = await PDFDocument.create();
   doc.setTitle('GarageTitan · Historial de mantenimiento');
+  doc.setCreator('GarageTitan Ionic');
   doc.catalog.set(PDFName.of('Lang'), PDFString.of('es-DO'));
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -16,9 +17,15 @@ export async function historyPdf(vehicle: Vehicle, entries: readonly ServiceEntr
   const x = 52;
   const ink = rgb(0.09, 0.19, 0.18);
   const accent = rgb(0.09, 0.33, 0.29);
+  const glyphs = new Map<string, string>();
   const printable = (value: string) => Array.from(value.normalize('NFC'), char => {
-    try { regular.encodeText(char); return char; }
-    catch { return '?'; }
+    const known = glyphs.get(char);
+    if (known !== undefined) return known;
+    let result = char;
+    try { regular.encodeText(char); }
+    catch { result = '?'; }
+    glyphs.set(char, result);
+    return result;
   }).join('');
   const heading = () => {
     page.drawRectangle({ x, y: 766, width, height: 48, color: accent });
@@ -32,8 +39,14 @@ export async function historyPdf(vehicle: Vehicle, entries: readonly ServiceEntr
       let pending = printable(source.replace(/\t/g, ' '));
       while (pending.length) {
         if (y < 76) { page = doc.addPage(); pageNo++; heading(); }
-        let offset = pending.length;
-        while (offset > 1 && font.widthOfTextAtSize(pending.slice(0, offset), size) > width) offset--;
+        let low = 1;
+        let high = pending.length;
+        while (low < high) {
+          const midpoint = Math.ceil((low + high) / 2);
+          if (font.widthOfTextAtSize(pending.slice(0, midpoint), size) <= width) low = midpoint;
+          else high = midpoint - 1;
+        }
+        let offset = low;
         const wordBoundary = pending.lastIndexOf(' ', offset - 1);
         if (offset < pending.length && wordBoundary > 0) offset = wordBoundary;
         page.drawText(pending.slice(0, offset), { x, y, size, font, color: ink });
@@ -57,6 +70,21 @@ export async function historyPdf(vehicle: Vehicle, entries: readonly ServiceEntr
     if (row.nextDate || row.nextKm !== undefined) line(`Próximo: ${row.nextDate ?? ''}${row.nextKm === undefined ? '' : ' · ' + row.nextKm + ' km'}`);
     y -= 10;
   }
-  line(`Total registrado: ${money(rows.reduce((sum, row) => sum + (row.cents ?? 0), 0))}`, 12, true);
+  line(`Total registrado: ${money(rows.reduce((sum, row) => sum + (row.cents ?? 0), 0))} · ${rows.length} servicios`, 12, true);
   return new Blob([new Uint8Array(await doc.save()).buffer], { type: 'application/pdf' });
+}
+
+export async function exampleDocument(vehicle: Vehicle, title: string, issue: string, expiry: string): Promise<Blob> {
+  const doc = await PDFDocument.create();
+  doc.setTitle('Ficha de control vehicular');
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const page = doc.addPage();
+  const colour = rgb(.09, .27, .23);
+  page.drawText('GarageTitan  |  Ficha de control', { x: 54, y: 760, size: 19, font: bold, color: colour });
+  const lines = [title, vehicle.name, `Fecha de registro: ${issue}`, `Vencimiento registrado: ${expiry}`,
+    'Constancia interna para organizar los documentos del vehículo.',
+    'Datos ficticios · sin validez documental.'];
+  lines.forEach((text, index) => page.drawText(text, { x: 54, y: 714 - 28 * index, size: 12, font: regular, color: colour }));
+  return new Blob([new Uint8Array(await doc.save())], { type: 'application/pdf' });
 }

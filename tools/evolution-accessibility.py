@@ -10,7 +10,7 @@ import time
 from xml.etree import ElementTree
 
 root = Path(__file__).resolve().parents[1]
-evidence = root / 'evidence'
+evidence = Path(os.environ.get('GARAGE_EVIDENCE_DIR', root / 'evidence')).resolve()
 screens = evidence / 'android'
 app = 'com.garagetitan.ionic.evolution'
 sdk = Path(os.getenv('ANDROID_HOME', str(Path.home() / 'Library/Android/sdk')))

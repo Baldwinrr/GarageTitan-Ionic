@@ -55,6 +55,7 @@ test('catálogo de presentación, panel, filtros y persistencia con datos reales
   await expect(page.getByText(/Próximo|Vencido/).first()).toBeVisible();
   await page.goto('/documentos');
   await expect(page.locator('.workspace-card')).toHaveCount(10);
+  await expect(page.getByRole('button', { name: 'Abrir Ficha de control vehicular.pdf' })).toHaveCount(10);
   expect(errors).toEqual([]);
 });
 
@@ -97,7 +98,7 @@ test('ZIP y PDF reales, cancelación, corrupción y restauración de fotos, adju
   await expect(page.locator('html')).not.toHaveClass(/ion-palette-dark/);
   await input.setInputFiles(zipPath);
   const dialog = page.getByRole('dialog', { name: 'Confirmar restauración' });
-  await expect(dialog).toContainText('10 vehículos, 13 servicios, 30 repostajes, 10 fotos y 1 adjuntos');
+  await expect(dialog).toContainText('10 vehículos, 13 servicios, 30 repostajes, 10 fotos y 11 adjuntos');
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.locator('html')).not.toHaveClass(/ion-palette-dark/);
   await input.setInputFiles(zipPath);
@@ -208,4 +209,35 @@ test('diseño de los módulos nuevos con axe y tableta sin desbordamiento horizo
     return scroll.scrollWidth - scroll.clientWidth;
   });
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test('los gastos por categoría usan el intervalo seleccionado y el historial conserva el anual', async ({ page }) => {
+  await sample(page);
+  await page.goto('/gastos');
+  await page.getByLabel('Mes de referencia').fill('1990-01');
+  await expect(page.getByText('No hay gastos por categoría para este período.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gastos por mes · 1990' })).toBeVisible();
+  await page.getByLabel('Período').selectOption('all');
+  await expect(page.getByText('No hay gastos por categoría para este período.')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Gastos por mes · 1990' })).toBeVisible();
+});
+
+test('un formulario abierto no sobrescribe una edición guardada en otra ventana', async ({ page, context }) => {
+  await sample(page);
+  await page.goto('/garaje');
+  const initial = page.locator('.ap3-record').filter({ hasText: 'Toyota RAV4 Hybrid 2019' });
+  await initial.getByRole('button', { name: 'Editar', exact: true }).click();
+  const local = page.getByRole('dialog', { name: 'Editar vehículo' });
+  await local.getByLabel('Nombre').fill('Edición antigua');
+  const second = await context.newPage();
+  await second.goto('/garaje');
+  await second.locator('.ap3-record').filter({ hasText: 'Toyota RAV4 Hybrid 2019' }).getByRole('button', { name: 'Editar', exact: true }).click();
+  await second.getByRole('dialog').getByLabel('Nombre').fill('Toyota RAV4 Touring 2019');
+  await second.getByRole('button', { name: 'Guardar vehículo' }).click();
+  await expect(second.getByText('Vehículo guardado.')).toBeVisible();
+  await local.getByRole('button', { name: 'Guardar vehículo' }).click();
+  await expect(local.getByRole('alert')).toContainText('Los datos cambiaron');
+  await local.getByRole('button', { name: 'Cancelar edición' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Consultar Toyota RAV4 Touring 2019' })).toBeVisible();
 });

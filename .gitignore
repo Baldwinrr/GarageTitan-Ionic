@@ -8,3 +8,11 @@ android/.gradle/
 android/**/build/
 android/app/src/main/assets/public/
 android/local.properties
+
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.apk
+*.aab

@@ -7,19 +7,15 @@ import { provideRouter, RouteReuseStrategy, Routes } from '@angular/router';
 import { IonApp, IonicRouteStrategy, MenuController, provideIonicAngular } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { homeOutline, calendarOutline, documentTextOutline, settingsOutline, speedometerOutline, statsChartOutline, addOutline, arrowBackOutline, arrowDownCircleOutline, bookOutline, cameraOutline, closeOutline, constructOutline, expandOutline, imagesOutline, trashOutline, carOutline, carSportOutline, chevronForwardOutline, codeSlashOutline, idCardOutline, moonOutline, personCircleOutline, phonePortraitOutline, schoolOutline, sunnyOutline, wifiOutline } from 'ionicons/icons';
-import { Tabs } from './app/tabs';
-import { Profile } from './app/pages/profile';
-import { Definitions, Languages } from './app/pages/catalog';
 import { Navigation } from './app/ap3/navigation';
 import { Reminders } from './app/workspace/reminders';
 import { WorkspaceStore } from './app/workspace/store';
-import { Garage } from './app/pages/garage';
 
 const routes: Routes = [
-  { path: 'tabs', component: Tabs, children: [
-    { path: 'perfil', component: Profile },
-    { path: 'lenguajes', component: Languages },
-    { path: 'definiciones', component: Definitions },
+  { path: 'tabs', loadComponent: () => import('./app/tabs').then(m => m.Tabs), children: [
+    { path: 'perfil', loadComponent: () => import('./app/pages/profile').then(m => m.Profile) },
+    { path: 'lenguajes', loadComponent: () => import('./app/pages/catalog').then(m => m.Languages) },
+    { path: 'definiciones', loadComponent: () => import('./app/pages/catalog').then(m => m.Definitions) },
     { path: '', redirectTo: 'perfil', pathMatch: 'full' },
   ] },
   { path: 'inicio', loadComponent: () => import('./app/workspace/overview').then(m => m.Overview) },
@@ -28,7 +24,7 @@ const routes: Routes = [
   { path: 'planes', data: { kind: 'plans' }, loadComponent: () => import('./app/workspace/log-page').then(m => m.LogPage) },
   { path: 'documentos', data: { kind: 'documents' }, loadComponent: () => import('./app/workspace/log-page').then(m => m.LogPage) },
   { path: 'configuracion', loadComponent: () => import('./app/workspace/settings').then(m => m.Settings) },
-  { path: 'garaje', component: Garage },
+  { path: 'garaje', loadComponent: () => import('./app/pages/garage').then(m => m.Garage) },
   { path: 'servicios', loadComponent: () => import('./app/pages/services').then(m => m.Services) },
   { path: 'galeria', loadComponent: () => import('./app/pages/gallery').then(m => m.Gallery) },
   { path: 'connect', loadComponent: () => import('./app/pages/connect').then(m => m.ConnectPage) },

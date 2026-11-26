@@ -1,6 +1,6 @@
-# GarageTitan Ionic Evolución 1.3.0
+# GarageTitan Ionic Evolución 1.3.1
 
-Rama local `desarrollo/paridad-ionic`. Origen público `main` en `3286d30ebaa5d2ebe4da300deb0afbf61a6e1958`, etiqueta académica `v1.2.0`. La rama incluye los ajustes visuales locales de AP3 como punto de partida y tiene su propio identificador Android `com.garagetitan.ionic.evolution`.
+La auditoría de la versión 1.3.0 produjo el parche estable 1.3.1. Rama `estable/evolucion-1.3.1`, identificador Android `com.garagetitan.ionic.evolution`. Se mantuvo la compatibilidad de datos y se conservó la revisión 1.3.0 en Git mediante una etiqueta local. El respaldo de código se identifica por la rama [estable/evolucion-1.3.1](https://github.com/Baldwinrr/GarageTitan-Ionic/tree/estable/evolucion-1.3.1) y la etiqueta `v1.3.1`. El `main` público y el tag `v1.2.0` de AP3 siguen en sus referencias originales.
 
 ## Funciones disponibles
 
@@ -19,15 +19,30 @@ Rama local `desarrollo/paridad-ionic`. Origen público `main` en `3286d30ebaa5d2
 
 Consulta [la matriz](MASTER_ROADMAP.md), [la arquitectura](docs/evolucion/TECNOLOGIA.md) y [las instrucciones de apertura](docs/evolucion/INICIO.md). `python3 tools/progress-evolution.py` calcula las métricas sobre la matriz y comprueba la existencia de evidencias de los controles aprobados.
 
-## Validación de la compilación
+## Resultado verificable
 
-- 14 pruebas unitarias TypeScript, una prueba JVM de inicialización y 18 recorridos Playwright.
-- Android debug firmado e instalado en `GarageTitan_Ionic_Evolucion_QA_API37`; release compilada sin firma de publicación. 0 errores de Lint y 7 advertencias sobre recursos de plantilla, atributo Android condicionado a la API y versiones de Gradle/AppCompat.
-- Android verificó los 4 gestos, modos claro/oscuro, base persistida, galería, inclinación virtual, PDF, exportación y restauración con SAF, cámara emulada y aviso periódico. La vista ancha de Android usó 1280 × 800 píxeles CSS en el mismo AVD y se restableció al formato de teléfono.
-- Arranque en frío en Android API 37: mediana de 398 ms en cinco mediciones de actividad, sin representar una prueba de rendimiento físico. TalkBack activo, controles expuestos en el árbol Android y salida PCM capturada durante navegación. La inteligibilidad de la locución no fue evaluada.
-- El reconocedor del sistema en es-DO devolvió una transcripción de voz sintética al micrófono virtual. El borrador recibió 2 500 pesos y 96 000 km. En el modo integrado durante esta prueba, el flujo virtual dejó de consumir el audio y no hubo transcripción. El modelo integrado y el dispositivo físico permanecen pendientes.
-- Google Drive requiere un proveedor y una cuenta configurada en el ambiente que se use para la prueba. No se utilizó la cuenta de los AVD académicos. La restauración ZIP de Ionic usa su versión de formato propia.
-- Wi-Fi Direct fue revisado hasta la ficha y el permiso de proximidad en este AVD. Se requiere un segundo Android compatible para validar entrega y confirmación en la edición 1.3.0.
-- Verificación SHA-256 de 279 archivos protegidos con cero cambios. Incluye código Kotlin, entrega final nativa, proyecto Ionic académico, entregas, datos y APK de AP3, y las configuraciones de ambos AVD académicos. Las comprobaciones Android se ejecutaron en un AVD nuevo con la imagen ya instalada del SDK.
+| Indicador | Criterios cerrados | Porcentaje |
+|---|---:|---:|
+| Progreso global verificable | 44/47 | 93,6 % |
+| Implementación funcional | 23/23 | 100 % |
+| Paridad funcional verificada | 22/23 | 95,7 % |
+| Validación | 12/14 | 85,7 % |
+| Diseño y UX | 7/7 | 100 % |
+| Conservación académica | 3/3 | 100 % |
 
-El APK instalable, el ZIP del código y sus huellas se guardan en `output/`. Los registros y capturas auténticas están en `evidence/`.
+Se calcula con `python3 tools/progress-evolution.py`. Los criterios de API 24 y voz integrada se incorporaron a la validación y permanecen parciales. Conservación académica califica las entregas preservadas y sus regresiones.
+
+## Comprobaciones de la entrega
+
+- 15 pruebas unitarias TypeScript, una JVM, tres comprobaciones instrumentadas Android y 20 recorridos Playwright. Lint informó cero incidencias en debug y release. Pruebas ejecutadas en API 37 y comprobación de arranque en API 24 oficial ARM64.
+- El APK de entrega se compiló como release, sin depuración, y se firmó con la clave local de pruebas para poder actualizar 1.3.0 en este Mac. Se instaló y verificó por SHA-256. Los 63 archivos del paquete web coinciden con la compilación Angular.
+- Se guardó y abrió el PDF generado en Android. La prueba larga produjo 35 servicios en cinco páginas. Se confirmó restauración ZIP en SAF, cancelación, rechazo por integridad y persistencia de datos tras reinstalación.
+- Se verificaron los cuatro gestos, cámara virtual, acelerómetro, notificación programada, dictado en español dominicano, accesibilidad y vista ancha 1280 × 800 CSS. Los datos existentes se conservaron al actualizar la aplicación. El catálogo para instalaciones vacías ofrece diez fichas PDF ficticias adicionales.
+- Tamaño inicial de Angular de 870,07 a 845,48 kB. Mediana de actividad en el mismo AVD de 429 ms (1.3.0 debug) a 416 ms (1.3.1 debug), cinco arranques por compilación. La versión release registró 145 ms en cinco arranques, medida de actividad con configuración diferente.
+- El AVD API 24 con WebView 52.0.2743.100 instala y abre la actividad hasta el mensaje de actualización del motor. Los módulos completos se comprobaron en API 37.
+- Quedan Wi-Fi Direct con un equipo par, modelo integrado de voz, WebView compatible en API 24, Drive autenticado y pruebas físicas. El registro de TalkBack conserva señal de salida sin evaluación de inteligibilidad.
+- Las verificaciones de integridad de código Kotlin, entregas anteriores, APK y ambos emuladores AP3 se guardan en `evidence/auditoria-131/`.
+
+Consulta [la auditoría final](docs/evolucion/AUDITORIA_FINAL.md), [la matriz de cierre](MASTER_ROADMAP.md) y [cómo abrir esta edición](docs/evolucion/INICIO.md).
+
+Los artefactos locales se identifican en `output/SHA256SUMS-1.3.1.txt`. El repositorio contiene fuentes y catálogo ficticio, excluyendo capturas de esta auditoría, archivos exportados y material de firma.

@@ -6,9 +6,7 @@ import { ThemeService } from '../theme.service';
 import { Reminders } from './reminders';
 import { exportFile, isAndroid, platform, transferFile } from './platform';
 import { WorkspaceStore } from './store';
-import { archiveLimit, backup, restore } from './archive';
-import { historyPdf } from './pdf';
-import { sampleData } from './sample';
+import { archiveLimit } from './zip-codec';
 import type { ThemeMode, Workspace } from './model';
 import { today } from './rules';
 
@@ -115,13 +113,17 @@ export class Settings {
     const vehicle = data.vehicles.find(row => row.id === this.selected());
     if (!vehicle) return;
     await this.run(async () => {
+      const { historyPdf } = await import('./pdf');
       const file = await historyPdf(vehicle, data.services);
       return exportFile(file, `GarageTitan-Historial-${today()}.pdf`, share ? 'share' : 'save');
     }, share ? 'Selector para compartir abierto.' : 'PDF generado.');
   }
 
   async exportBackup(share = false) {
-    await this.run(async () => exportFile(await backup(this.store.data()), `GarageTitan-Ionic-${today()}.zip`, share ? 'share' : 'save'),
+    await this.run(async () => {
+      const { backup } = await import('./archive');
+      return exportFile(await backup(this.store.data()), `GarageTitan-Ionic-${today()}.zip`, share ? 'share' : 'save');
+    },
       share ? 'Selector para compartir abierto.' : 'Respaldo ZIP guardado.');
   }
 
@@ -142,6 +144,7 @@ export class Settings {
     await this.run(async () => {
       const file = await pending;
       if (!file) return false;
+      const { restore } = await import('./archive');
       const result = await restore(file);
       this.pending.set({ data: result.data, revision });
       dialog.showModal();
@@ -164,6 +167,7 @@ export class Settings {
 
   async loadSamples() {
     await this.run(async () => {
+      const { sampleData } = await import('./sample');
       const sample = await sampleData();
       await this.store.update(current => {
         if (current.vehicles.length) throw new Error('Los datos actuales se conservaron.');
