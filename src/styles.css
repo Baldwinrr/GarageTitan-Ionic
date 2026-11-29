@@ -281,3 +281,29 @@ button:disabled { cursor: default; opacity: .65; }
 .workspace-category-row:last-child { border-bottom: 0; }
 .workspace-chart-track { background: var(--soft); border-radius: 1rem; height: .55rem; }
 .workspace-chart-track > span { background: var(--primary); display: block; height: 100%; border-radius: inherit; }
+
+.ap4-strip {
+  width: min(100%, 56.25rem);
+  margin-inline: auto;
+  padding: .1rem min(1.125rem, 4vw) .5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+  font-size: .78rem;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--bg);
+}
+.ap4-network { display: flex; gap: .28rem; align-items: center; font-weight: 650; font-size: .74rem; color: var(--ink); background: var(--bg); }
+.ap4-network > span { width: .52rem; height: .52rem; background: currentColor; border-radius: 50%; }
+.ap4-network.online, .ap4-success { color: var(--primary); }
+.ap4-network.offline { color: var(--error); }
+.ap4-offline-message {
+  flex-basis: 100%;
+  padding: .45rem .6rem;
+  border-radius: .6rem;
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  background: var(--paper);
+}

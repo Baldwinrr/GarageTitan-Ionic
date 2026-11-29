@@ -59,3 +59,20 @@ La [auditoría anterior a los cambios](docs/evolucion/AUDITORIA_INICIAL.md) fija
 - API 24 oficial ARM64 arrancó e instaló el APK. Su WebView 52.0.2743.100 de fábrica muestra la pantalla de recuperación de la app. Falta validar rutas y datos con un motor WebView compatible en API 24. V12 conserva ese resultado parcial.
 - Google Drive requiere una cuenta y proveedor configurados. El selector local, la salida PDF, el ZIP y la cancelación quedaron comprobados. Los sensores, cámara, micrófono y percepción háptica en hardware físico se mantienen como pruebas externas.
 - TalkBack en API 37 expuso el árbol nativo y emitió audio durante el recorrido. La inteligibilidad no se calificó.
+
+## Evolución 1.4.0 · Semana 4
+
+La matriz anterior conserva la auditoría de 1.3.1. En 1.4.0 se añaden el detector, el almacenamiento de AP4 y la sincronización con el receptor SQLite. Los criterios, resultados y evidencias de la nueva fase se desglosan en [Matriz AP4 y AT4](docs/ap4/MATRIZ.md) y [Auditoría AP4](docs/ap4/AUDITORIA.md).
+
+| Indicador | Verificados | Resultado |
+|---|---:|---:|
+| Implementación AP4 | 19/19 | 100 % |
+| Validación AP4 | 19/20 | 95,0 % |
+| Diseño y UX | 7/7 | 100 % |
+| Documentación AP4 | 4/4 | 100 % |
+| Entregables AP4 | 3/5 | 60,0 % |
+| Preparación del contenido AT4 | 5/5 | 100 % |
+| Cumplimiento académico global | 3/7 | 42,9 % |
+| Avance general de la fase 1.4.0 | 57/60 | 95,0 % |
+
+Alcance verificado en Android API 37. El enlace público AP4 requiere aprobación antes de publicar la rama o etiqueta. El video, la composición visual de AT4 y la autoevaluación Moodle son tareas personales y no se cuentan como terminadas. La regresión nativa completa queda parcial. La guía y las capturas originales de la consigna no estuvieron disponibles en el conjunto revisado.

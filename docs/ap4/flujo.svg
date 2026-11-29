@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="850" viewBox="0 0 960 850" role="img" aria-labelledby="title desc">
+  <title id="title">GarageTitan AP4. Detección de red, guardado y sincronización</title>
+  <desc id="desc">La aplicación guarda cada alta y su cola con Ionic Storage. Al volver la conexión, el receptor persiste en SQLite y entrega un acuse. Un fallo conserva la cola.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2e6759"/></marker>
+    <style>
+      text{font-family:system-ui,sans-serif;fill:#1b302c}.title{font-size:28px;font-weight:700}.label{font-size:19px;font-weight:650;text-anchor:middle}.small{font-size:15px;text-anchor:middle}.box{fill:#fff;stroke:#9ab5a5;stroke-width:2}.store{fill:#dcede5;stroke:#2e6759;stroke-width:2}.path{fill:none;stroke:#2e6759;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="960" height="850" fill="#f4f5f0" rx="24"/>
+  <text class="title" x="44" y="57">GarageTitan · Flujo de AP4</text>
+  <rect class="box" x="44" y="100" width="404" height="70" rx="14"/>
+  <text class="label" x="246" y="128">Capacitor Network</text><text class="small" x="246" y="151">Consultar y observar cambios</text>
+  <rect class="box" x="512" y="100" width="404" height="70" rx="14"/>
+  <text class="label" x="714" y="128">Alta ficticia válida</text><text class="small" x="714" y="151">Vehículo o mantenimiento</text>
+  <path class="path" d="M246 170V208"/><path class="path" d="M714 170V208"/>
+  <rect class="box" x="44" y="208" width="404" height="70" rx="14"/>
+  <text class="label" x="246" y="237">Estado visible</text><text class="small" x="246" y="259">En línea o Sin conexión</text>
+  <rect class="store" x="512" y="208" width="404" height="70" rx="14"/>
+  <text class="label" x="714" y="237">Ionic Storage · IndexedDB</text><text class="small" x="714" y="259">Registro y cola en una transacción</text>
+  <path class="path" d="M246 278V307H480V340"/><path class="path" d="M714 278V307H480V340"/>
+  <path class="store" d="M480 340 700 402 480 464 260 402z"/>
+  <text class="label" x="480" y="395">¿Red disponible?</text><text class="small" x="480" y="420">Laboratorio activo y app en primer plano</text>
+  <path class="path" d="M260 402H179V500"/><text class="small" x="210" y="390">No</text>
+  <path class="path" d="M700 402H763V500"/><text class="small" x="733" y="390">Sí</text>
+  <rect class="box" x="44" y="500" width="270" height="72" rx="14"/>
+  <text class="label" x="179" y="529">Cola persistente</text><text class="small" x="179" y="550">Espera la reconexión</text>
+  <path class="path" d="M179 500V455H260L313 430"/>
+  <rect class="store" x="610" y="500" width="306" height="72" rx="14"/>
+  <text class="label" x="763" y="529">Receptor SQLite</text><text class="small" x="763" y="550">Valida, persiste y acusa</text>
+  <path class="path" d="M763 572V608"/>
+  <path class="store" d="M763 608 916 658 763 708 610 658z"/>
+  <text class="label" x="763" y="664">¿Acuse válido?</text>
+  <path class="path" d="M610 658H480V751"/><text class="small" x="584" y="646">No</text>
+  <path class="path" d="M763 708V751"/><text class="small" x="790" y="734">Sí</text>
+  <rect class="box" x="309" y="751" width="270" height="65" rx="14"/>
+  <text class="label" x="444" y="777">Conservar pendiente</text><text class="small" x="444" y="798">Reintento o revisión</text>
+  <rect class="box" x="610" y="751" width="306" height="65" rx="14"/>
+  <text class="label" x="763" y="777">Sincronización confirmada</text><text class="small" x="763" y="798">Retirar el alta de la cola</text>
+  <path class="path" d="M309 784H179V572"/>
+</svg>

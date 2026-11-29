@@ -2,10 +2,11 @@ import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonHeader, IonToolbar, IonContent, IonIcon, IonMenuButton } from '@ionic/angular/standalone';
 import { ThemeService } from './theme.service';
+import { NetworkIndicator } from './ap4/network-indicator';
 
 @Component({
   selector: 'gt-frame',
-  imports: [IonHeader, IonToolbar, IonContent, IonIcon, IonMenuButton, RouterLink],
+  imports: [IonHeader, IonToolbar, IonContent, IonIcon, IonMenuButton, RouterLink, NetworkIndicator],
   host: { class: 'ion-page' },
   template: `
     <ion-header class="ion-no-border">
@@ -13,7 +14,7 @@ import { ThemeService } from './theme.service';
         <div class="masthead">
           <div class="brand">
             <span class="brand-icon"><ion-icon name="car-sport-outline" aria-hidden="true" /></span>
-            <div><strong>GarageTitan</strong><span class="edition">IONIC EDITION</span></div>
+            <div><strong>GarageTitan</strong><gt-network-indicator /></div>
           </div>
           <div class="header-actions">
             <ion-menu-button menu="garage-navigation" aria-label="Abrir navegación" />
@@ -27,6 +28,7 @@ import { ThemeService } from './theme.service';
             </button>
           </div>
         </div>
+        <gt-network-indicator [details]="true" />
       </ion-toolbar>
     </ion-header>
     <ion-content>

@@ -167,7 +167,7 @@ export class Garage {
       const vehicle = { ...previous, ...vehicleFromInput(id ?? crypto.randomUUID(), this.name, this.km.trim()),
         ...this.draft, year: reading(this.year, 'Año') };
       await this.store.save(id ? this.store.vehicles().map(row => row.id === id ? vehicle : row) : [...this.store.vehicles(), vehicle],
-        id ? this.draftRevision : undefined);
+        id ? this.draftRevision : undefined, id ? undefined : vehicle.id);
       editor.close();
       this.status.set('Vehículo guardado.');
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo guardar.'); }

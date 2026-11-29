@@ -228,7 +228,7 @@ export class Services {
         workshop: this.workshop.trim(), notes: this.notes.trim(), nextDate: this.nextDate || undefined, nextKm: reading(this.nextKm, 'Próximo kilometraje') };
       const records = this.store.records();
       await this.store.save({ ...records, services: [entry, ...records.services.filter(row => row.id !== entry.id)] },
-        this.editing ? this.draftRevision : undefined);
+        this.editing ? this.draftRevision : undefined, this.editing ? undefined : entry.id);
       this.title = '';
       this.date = '';
       dialog.close();

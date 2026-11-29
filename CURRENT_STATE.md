@@ -21,6 +21,22 @@ Consulta [la matriz](MASTER_ROADMAP.md), [la arquitectura](docs/evolucion/TECNOL
 
 ## Resultado verificable
 
+### Emuladores locales · 26 de noviembre de 2026
+
+Se verificó Ionic Evolución 1.3.1 (`versionCode` 5) en `GarageTitan_AP3_API37`, `GarageTitan_AP3_Tablet_API37` y `GarageTitan - Celular de desarrollo`. En los tres, el APK instalado coincidió con `output/SHA256SUMS-1.3.1.txt` y el acceso fijado en el inicio de Android abrió la aplicación. En la tableta horizontal, el menú permaneció visible al alternar entre Servicios y Combustible.
+
+Se cargó el catálogo de presentación de Evolución en los dos perfiles AP3 y se conservó el catálogo existente del celular de desarrollo. Se retiraron Ionic 1.2.0 de los perfiles AP3 y Kotlin 1.3.0 del celular de desarrollo. Los APK académicos se conservan en sus entregas. Antes de desinstalar, se comprobó la lectura de los respaldos de datos locales en `~/Library/Application Support/GarageTitan/`. Los accesos de preparación incluidos en la entrega histórica de AP3 siguen asociados a Ionic 1.2.0.
+
+Se retiró el servicio temporal de macOS que relanzaba el celular de desarrollo al detenerlo. Para iniciar y detener los emuladores se usa Device Manager. La tecla de encendido de Android se comprobó por ADB en ambos celulares. Apagó y volvió a encender la pantalla con el emulador en ejecución.
+
+Se reprodujeron tarjetas duplicadas y franjas al desplazar Inicio en `GarageTitan_AP3_API37` con SwiftShader. Cambiar `hw.gpu.mode` a `host` eliminó el defecto en el mismo perfil con el mismo APK 1.3.1. Después de un arranque usando el ajuste guardado, SurfaceFlinger identificó Apple M4 y se comprobaron el desplazamiento de Inicio y la navegación a Servicios y de regreso. Las capturas del antes y el después están en `evidence/ap3-render-local/`.
+
+Antes de grabar AP3 se cotejaron tres o más componentes elegibles en cada pantalla (Mi garaje y Servicios 4, Galería 3). En el APK 1.3.1 instalado en `GarageTitan_AP3_API37` se observaron la pulsación larga sobre Toyota RAV4 Hybrid 2019, el refresco de Servicios, el deslizamiento con borrado confirmado de Cambio de aceite y filtro (13 a 12), y dos contactos Android en Tablero y consola del RAV4 (100 %, 258 %, 100 %). Se restauró el respaldo local, se comprobaron los 13 servicios y se dejó abierto únicamente el teléfono en Mi garaje. Las capturas de esta ronda están en `evidence/ap3-evolucion-131-local/`. El ZIP académico histórico, sus capturas, el APK original y la etiqueta `v1.2.0` conservan su correspondencia. El APK instalado y el ZIP fuente de Evolución corresponden a `v1.3.1`, verificado contra sus huellas y la rama pública.
+
+El ZIP académico de Evolución 1.3.1 quedó en `output/AP3_1.3.1/AP3_Rodriguez_Baldwin.zip` (SHA-256 `a102370f81fbb70ecacd2940f06c5cbf88be7b2f13f4e52354959f603b7b37ea`). Contiene las tres carpetas, el enlace a la etiqueta pública comprobada sin credenciales y 14 capturas originales. Las vistas de Split Pane se capturaron con el APK instalado en un formato temporal de tableta en Android, y se restauró el perfil de teléfono. Se verificó la correspondencia del código con la etiqueta, el APK instalado con el APK local y el SHA-256 del ZIP AP3 1.2.0 con su inventario histórico. El video individual queda pendiente.
+
+### Matriz de cierre
+
 | Indicador | Criterios cerrados | Porcentaje |
 |---|---:|---:|
 | Progreso global verificable | 44/47 | 93,6 % |
@@ -46,3 +62,11 @@ Se calcula con `python3 tools/progress-evolution.py`. Los criterios de API 24 y 
 Consulta [la auditoría final](docs/evolucion/AUDITORIA_FINAL.md), [la matriz de cierre](MASTER_ROADMAP.md) y [cómo abrir esta edición](docs/evolucion/INICIO.md).
 
 Los artefactos locales se identifican en `output/SHA256SUMS-1.3.1.txt`. El repositorio contiene fuentes y catálogo ficticio, excluyendo capturas de esta auditoría, archivos exportados y material de firma.
+
+## Evolución 1.4.0 · AP4, 28 de noviembre de 2026
+
+La rama local `desarrollo/ap4-1.4.0` se creó desde `v1.3.1`. Se incorporaron Capacitor Network 8.0.1, Ionic Storage 4.0.0 con el controlador transaccional de IndexedDB, y el receptor local SQLite. La aplicación mantiene el mismo identificador Android y usa `versionCode` 6. Las altas ficticias de laboratorio se habilitan en Configuración. Los registros anteriores y las demás operaciones permanecen locales.
+
+Android API 37 conservó el catálogo al actualizar. Se cotejaron 21 entradas idénticas en dos respaldos, con 10 vehículos, 13 servicios, 10 fotografías y 10 adjuntos. En modo avión se guardaron dos altas y su cola persistió tras cerrar el proceso. La reconexión dejó cero pendientes después de un acuse real. También se verificaron el fallo con red activa, la recuperación, el reinicio de SQLite y el reenvío sin duplicados. Las capturas y registros están en `evidence/ap4/`.
+
+La [auditoría AP4](docs/ap4/AUDITORIA.md) y la [matriz de Semana 4](docs/ap4/MATRIZ.md) conservan las limitaciones. Los archivos entregables locales se guardan en `output/AP4_1.4.0/`. Quedan pendientes publicación autorizada, video individual, composición posterior de AT4 en Figma y autoevaluación Moodle.

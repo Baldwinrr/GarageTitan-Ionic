@@ -13,7 +13,7 @@ export class WorkshopStore {
 
   reload(): Promise<boolean> { return this.workspace.reload(); }
 
-  save(next: WorkshopRecords, expected = this.workspace.version()): Promise<void> {
+  save(next: WorkshopRecords, expected = this.workspace.version(), addedId?: string): Promise<void> {
     const serviceIds = new Set(next.services.map(row => row.id));
     const photoIds = new Set(next.photos.map(row => row.id));
     const serviceKm = new Map<string, number>();
@@ -27,6 +27,6 @@ export class WorkshopStore {
         const km = Math.max(row.km, serviceKm.get(row.id) ?? 0);
         return { ...row, km, photoId: row.photoId && photoIds.has(row.photoId) ? row.photoId : undefined };
       }),
-    }), expected);
+    }), expected, addedId ? { kind: 'service', id: addedId } : undefined);
   }
 }

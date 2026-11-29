@@ -8,6 +8,7 @@ import { IonApp, IonicRouteStrategy, MenuController, provideIonicAngular } from 
 import { addIcons } from 'ionicons';
 import { homeOutline, calendarOutline, documentTextOutline, settingsOutline, speedometerOutline, statsChartOutline, addOutline, arrowBackOutline, arrowDownCircleOutline, bookOutline, cameraOutline, closeOutline, constructOutline, expandOutline, imagesOutline, trashOutline, carOutline, carSportOutline, chevronForwardOutline, codeSlashOutline, idCardOutline, moonOutline, personCircleOutline, phonePortraitOutline, schoolOutline, sunnyOutline, wifiOutline } from 'ionicons/icons';
 import { Navigation } from './app/ap3/navigation';
+import { SyncService } from './app/ap4/sync.service';
 import { Reminders } from './app/workspace/reminders';
 import { WorkspaceStore } from './app/workspace/store';
 
@@ -41,6 +42,7 @@ class App {
   constructor() {
     const menu = inject(MenuController);
     inject(Reminders);
+    inject(SyncService);
     if (!Capacitor.isNativePlatform()) return;
     void CapacitorApp.addListener('backButton', async ({ canGoBack }) => {
       if (await menu.isOpen('garage-navigation')) { await menu.close('garage-navigation'); return; }

@@ -1,0 +1,19 @@
+# AT4 · Conectividad móvil para GarageTitan
+
+Texto base para una página visual. Las tasas indicadas son nominales o de evaluación del estándar. En esta práctica no se midieron alcance, consumo ni caudal real.
+
+| Tecnología | Alcance | Velocidad nominal y rendimiento real | Consumo energético | Caso de uso móvil |
+|---|---|---|---|---|
+| **Wi‑Fi de infraestructura** | Área de cobertura del punto de acceso, como el interior de una vivienda o taller. Depende de banda, potencia, antenas, paredes e interferencias. | Wi‑Fi 6 contempla tasas agregadas ideales de hasta **9,6 Gb/s**. El móvil usa menos flujos y ancho de canal. El caudal útil también depende del punto de acceso, la congestión y la conexión a Internet. | La radio permanece activa durante el intercambio. El ahorro depende de los períodos de reposo, la carga y la compatibilidad con Target Wake Time. | Conectar el teléfono a la red del taller y sincronizar los registros cuando el servicio sea accesible. |
+| **Bluetooth Classic y BLE** | Variable con potencia, antenas, PHY y obstáculos. Los PHY codificados intercambian tasa por alcance. | Classic BR/EDR **1–3 Mb/s**. BLE **1–2 Mb/s** sin codificar o **125–500 kb/s** en PHY codificado. Cabeceras y retransmisiones reducen la carga útil. | BLE favorece mensajes cortos y períodos de reposo. Classic puede mantener flujos continuos. | Leer un sensor cercano por BLE o conectar un accesorio de audio por Classic. |
+| **NFC** | Hasta unos **2 cm** en condiciones típicas según NFC Forum. Antena y alineación influyen. | El conjunto de modos de NFC Forum abarca **46 kb/s a 1,7 Mb/s** nominales. El modo, la etiqueta y el tiempo de contacto determinan la transferencia útil. | Interacciones breves. Una etiqueta pasiva puede recibir energía del lector. | Acercar el móvil a una etiqueta del vehículo para abrir su ficha o leer un identificador. |
+| **5G** | Cobertura del operador. Las bandas bajas cubren áreas más amplias, mientras que las bandas milimétricas son más sensibles a la distancia y los obstáculos. | IMT‑2020 establece picos de evaluación de **20 Gb/s de bajada** y **10 Gb/s de subida**. Las tasas de un usuario varían con banda, señal, plan y carga de la celda. | Depende del módem, la banda y la señal. El reposo entre ráfagas ayuda. La radio puede usar más potencia con señal débil, especialmente en ondas milimétricas. | Sincronizar el historial al viajar, aun fuera de la cobertura Wi‑Fi del taller. |
+
+**Elección para GarageTitan · Wi‑Fi de infraestructura.** Al recuperar la red del taller o de casa, el móvil puede enviar automáticamente las altas pendientes a un receptor accesible por IP. Los registros son pequeños, por lo que la ventaja práctica es la disponibilidad del servicio y la confirmación del guardado. 5G amplía la cobertura fuera del taller. BLE sería útil para sensores y NFC para identificar el vehículo con un toque. Wi‑Fi Direct sigue siendo el mecanismo de intercambio cercano de fichas de Connect. El ensayo AP4 usa un receptor local enlazado por ADB y sirve para observar el comportamiento del software sin atribuirle mediciones de radio.
+
+## Referencias técnicas
+
+- [Intel · Wi‑Fi 6 y tasas teóricas](https://www.intel.com/content/www/us/en/gaming/resources/wifi-6.html).
+- [Bluetooth SIG · Capas físicas y tasas](https://www.bluetooth.com/learn-about-Bluetooth/tech-overview/) y [factores de alcance](https://www.bluetooth.com/learn-about-bluetooth/key-attributes/range/).
+- [NFC Forum · Alcance típico, tasas y alimentación pasiva](https://nfc-forum.org/learn/NFC-technology/).
+- [UIT-R M.2410 · Requisitos técnicos IMT‑2020](https://www.itu.int/pub/R-REP-M.2410-2017) y [GSMA · Cobertura y energía en 5G mmWave](https://www.gsma.com/futurenetworks/wp-content/uploads/2022/10/GSMA-5G-mmWave-Deployment-Best-Practices-White-Paper-Nov-2022.pdf).

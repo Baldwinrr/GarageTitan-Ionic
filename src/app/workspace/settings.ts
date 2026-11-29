@@ -9,6 +9,8 @@ import { WorkspaceStore } from './store';
 import { archiveLimit } from './zip-codec';
 import type { ThemeMode, Workspace } from './model';
 import { today } from './rules';
+import { SyncService } from '../ap4/sync.service';
+import { NetworkService } from '../ap4/network.service';
 
 @Component({
   selector: 'gt-settings',
@@ -57,6 +59,23 @@ import { today } from './rules';
           <input #picker hidden type="file" accept=".zip,application/zip" (change)="picked(picker, confirmation)" />
         </div>
       </ion-card>
+      <ion-card class="panel workspace-card">
+        <h2>Sincronización de laboratorio</h2>
+        <label class="workspace-check">
+          <input #lab type="checkbox" [checked]="store.lab().enabled" [disabled]="busy() || store.unavailable()"
+            (change)="changeLab(lab)" /> Activar laboratorio AP4
+        </label>
+        <p>Usa solo datos ficticios. Se envía una copia de las altas hechas en este laboratorio y de los servicios de esos vehículos. Las ediciones y eliminaciones son locales.</p>
+        @if (store.lab().enabled) {
+          <p>Receptor {{ sync.destination() === 'available' ? 'disponible' : sync.destination() === 'unavailable' ? 'no disponible' : 'sin verificar' }}.</p>
+          @if (store.lab().lastReceipt; as receipt) {
+            <p>Última alta confirmada por el receptor · {{ receipt.kind === 'vehicle' ? 'Vehículo' : 'Mantenimiento' }}.</p>
+          }
+          @if (sync.state() === 'retry' || sync.state() === 'blocked') {
+            <button class="text-control" type="button" [disabled]="network.connected() !== true" (click)="sync.retry()">Reintentar sincronización</button>
+          }
+        }
+      </ion-card>
       <a class="text-control" href="assets/vehiculos/creditos.html">Créditos de las fotografías</a>
       @if (canSample() && !store.unavailable()) {
         <ion-card class="panel workspace-card">
@@ -83,6 +102,8 @@ export class Settings {
   readonly store = inject(WorkspaceStore);
   readonly theme = inject(ThemeService);
   readonly reminders = inject(Reminders);
+  readonly sync = inject(SyncService);
+  readonly network = inject(NetworkService);
   readonly android = isAndroid;
   readonly status = signal('');
   readonly restoreError = signal('');
@@ -96,6 +117,12 @@ export class Settings {
   });
 
   changeTheme(theme: ThemeMode) { void this.run(() => this.theme.set(theme), 'Tema guardado.'); }
+
+  async changeLab(input: HTMLInputElement) {
+    const enabled = input.checked;
+    await this.run(() => this.store.enableLab(enabled), enabled ? 'Laboratorio activado.' : 'Laboratorio en pausa. Las operaciones pendientes se conservaron.');
+    input.checked = this.store.lab().enabled;
+  }
 
   async openNotificationSettings() {
     try { await platform.notificationSettings(); }
