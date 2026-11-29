@@ -195,9 +195,9 @@ try {
           await clickAndroid([/text="Allow"/i, /text="Permitir"/i]);
         await expect(checkbox).toBeChecked();
       }
-      await expect.poll(() => run('shell', 'cmd', 'jobscheduler', 'get-job-state', app, '8172'), {timeout: 8000}).toMatch(/waiting|ready|active/);
-      const scheduled = run('shell', 'dumpsys', 'jobscheduler');
-      assert.match(scheduled, /com\.garagetitan\.ionic\.evolution\/com\.garagetitan\.ionic\.workspace\.ReminderJob/);
+      await expect.poll(() => run('shell', 'dumpsys', 'jobscheduler'), {timeout: 10000})
+        .toMatch(/JOB #[^/]+\/8172:.*com\.garagetitan\.ionic\.workspace\.ReminderJob/);
+      assert.match(run('shell', 'cmd', 'jobscheduler', 'get-job-state', app, '8172'), /waiting|ready|active/);
       const forced = run('shell', 'cmd', 'jobscheduler', 'run', '-f', app, '8172');
       console.log(forced);
       await wait(800);
@@ -223,6 +223,46 @@ try {
       await expect(capabilities).toBeVisible();
       console.log('GarageTitan Connect Android muestra ficha existente y estado del dispositivo:', await capabilities.textContent());
       screenshot('17-connect-android');
+      if (await button('Conceder permiso').isVisible()) {
+        await button('Conceder permiso').click();
+        await expect.poll(focus).toMatch(/permissioncontroller/i);
+        await clickAndroid([/text="Don.t allow"/i, /text="No permitir"/i]);
+        await expect(page.getByRole('alert')).toContainText('Permiso no concedido');
+        await button('Conceder permiso').click();
+        await expect.poll(focus).toMatch(/permissioncontroller/i);
+        screenshot('17-connect-permiso');
+        await clickAndroid([/text="Allow"/i, /text="Permitir"/i]);
+        await expect(page.getByRole('heading', {name: 'Conexión directa'})).toBeVisible();
+        await expect(button('Buscar dispositivos')).toBeEnabled();
+        await expect(button('Confirmar envío')).toHaveCount(0);
+        console.log('Connect solicitó el permiso real, explicó la denegación y después habilitó la búsqueda al concederlo.');
+      }
+      break;
+    }
+    case 'adjunto': {
+      await go('documentos');
+      const card = page.locator('.workspace-card').filter({hasText: 'Toyota RAV4 Hybrid 2019'});
+      await expect(card.getByRole('heading')).toBeVisible();
+      const name = 'Historial-AP4-adhesion.pdf';
+      const sample = process.env.GARAGE_QA_PDF;
+      assert.ok(sample, 'Indica un PDF de evidencia producido por GarageTitan.');
+      run('push', sample, '/sdcard/Download/' + name);
+      try {
+        await card.getByRole('button', {name: 'Adjuntar archivo'}).click();
+        await expect.poll(focus).toMatch(/documentsui/i);
+        await clickAndroid(/text="Historial-AP4-adhesion[.]pdf"/i);
+        await expect(card.getByRole('status')).toHaveText('Adjunto guardado.');
+        await page.reload();
+        const attached = card.getByRole('button', {name: 'Abrir Comprobante.pdf'});
+        await expect(attached).toBeVisible();
+        screenshot('19-adjunto-android');
+        await card.getByRole('button', {name: 'Retirar Comprobante.pdf'}).click();
+        await card.getByRole('button', {name: 'Confirmar eliminación', exact: true}).click();
+        await expect(attached).toHaveCount(0);
+        console.log('El PDF se adjuntó desde el selector Android, persistió tras recargar y se retiró con confirmación.');
+      } finally {
+        run('shell', 'rm', '-f', '/sdcard/Download/' + name);
+      }
       break;
     }
     case 'tablet': {
@@ -250,7 +290,7 @@ try {
       }
       break;
     }
-    default: throw new Error('Usa saf, camera, voice, reminders o tablet.');
+    default: throw new Error('Usa saf, camera, voice, voice-input, reminders, connect, adjunto o tablet.');
   }
 } finally {
   if (browser) await browser.close();

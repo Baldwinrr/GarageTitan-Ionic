@@ -16,4 +16,4 @@ Texto base para una página visual. Las tasas indicadas son nominales o de evalu
 - [Intel · Wi‑Fi 6 y tasas teóricas](https://www.intel.com/content/www/us/en/gaming/resources/wifi-6.html).
 - [Bluetooth SIG · Capas físicas y tasas](https://www.bluetooth.com/learn-about-Bluetooth/tech-overview/) y [factores de alcance](https://www.bluetooth.com/learn-about-bluetooth/key-attributes/range/).
 - [NFC Forum · Alcance típico, tasas y alimentación pasiva](https://nfc-forum.org/learn/NFC-technology/).
-- [UIT-R M.2410 · Requisitos técnicos IMT‑2020](https://www.itu.int/pub/R-REP-M.2410-2017) y [GSMA · Cobertura y energía en 5G mmWave](https://www.gsma.com/futurenetworks/wp-content/uploads/2022/10/GSMA-5G-mmWave-Deployment-Best-Practices-White-Paper-Nov-2022.pdf).
+- [UIT-R · Parámetros IMT‑2020 y referencia M.2410](https://www.itu.int/en/ITU-R/Documents/ITU-R-FAQ-IMT.pdf) y [GSMA · Cobertura y energía en 5G mmWave](https://www.gsma.com/futurenetworks/wp-content/uploads/2022/10/GSMA-5G-mmWave-Deployment-Best-Practices-White-Paper-Nov-2022.pdf).

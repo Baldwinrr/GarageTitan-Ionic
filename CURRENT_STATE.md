@@ -70,3 +70,11 @@ La rama local `desarrollo/ap4-1.4.0` se creó desde `v1.3.1`. Se incorporaron Ca
 Android API 37 conservó el catálogo al actualizar. Se cotejaron 21 entradas idénticas en dos respaldos, con 10 vehículos, 13 servicios, 10 fotografías y 10 adjuntos. En modo avión se guardaron dos altas y su cola persistió tras cerrar el proceso. La reconexión dejó cero pendientes después de un acuse real. También se verificaron el fallo con red activa, la recuperación, el reinicio de SQLite y el reenvío sin duplicados. Las capturas y registros están en `evidence/ap4/`.
 
 La [auditoría AP4](docs/ap4/AUDITORIA.md) y la [matriz de Semana 4](docs/ap4/MATRIZ.md) conservan las limitaciones. Los archivos entregables locales se guardan en `output/AP4_1.4.0/`. Quedan pendientes publicación autorizada, video individual, composición posterior de AT4 en Figma y autoevaluación Moodle.
+
+### Auditoría AP4 · 29 de noviembre de 2026
+
+El APK firmado, el ZIP fuente etiquetado y el ZIP académico original se verificaron por SHA-256. El cierre documental queda en `output/AP4_1.4.0_CIERRE/`. Las capturas 01–10 son de Android y la 11 corresponde a Edge con el receptor SQLite. El ensayo adicional usó Hyundai Tucson 2021 y Cambio de filtro de aire. La cola pasó de 1 a 0 por reconexión y una consulta independiente confirmó una sola fila vinculada en SQLite.
+
+El resultado conserva 19/19 de implementación, 19/20 de validación, 7/7 de diseño, 4/4 de documentación y 57/60 global de la fase. El cumplimiento académico combinado queda en 3/7. V20 avanzó con la [regresión nativa](docs/ap4/REGRESION_NATIVA.md) y sigue parcial hasta completar la transferencia Connect entre equipos y la transcripción real. La publicación se mantiene en espera de autorización explícita. El video, el PDF visual AT4 y la autoevaluación siguen pendientes.
+
+La grabación usa el usuario Android secundario **GarageTitan** (ID 10) del celular de desarrollo. Se cargó un catálogo ficticio y el receptor persistió el Hyundai Tucson 2021 de 69 400 km con cero mantenimientos. Los datos del propietario y los AVD de AP3 permanecen separados. Las instrucciones están en [Reproducir AP4](docs/ap4/REPRODUCIR.md).

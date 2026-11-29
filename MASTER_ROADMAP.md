@@ -75,4 +75,4 @@ La matriz anterior conserva la auditoría de 1.3.1. En 1.4.0 se añaden el detec
 | Cumplimiento académico global | 3/7 | 42,9 % |
 | Avance general de la fase 1.4.0 | 57/60 | 95,0 % |
 
-Alcance verificado en Android API 37. El enlace público AP4 requiere aprobación antes de publicar la rama o etiqueta. El video, la composición visual de AT4 y la autoevaluación Moodle son tareas personales y no se cuentan como terminadas. La regresión nativa completa queda parcial. La guía y las capturas originales de la consigna no estuvieron disponibles en el conjunto revisado.
+Alcance verificado en Android API 37. El enlace público AP4 requiere aprobación antes de publicar la rama o etiqueta. El video, la composición visual de AT4 y la autoevaluación Moodle son tareas personales y no se cuentan como terminadas. V20 conserva estado parcial por la transferencia Connect entre dos equipos y la transcripción de esta revisión. El resto de comprobaciones de esta ronda está en [Regresión nativa AP4](docs/ap4/REGRESION_NATIVA.md). La guía y las capturas originales de la consigna no estuvieron disponibles en el conjunto revisado.

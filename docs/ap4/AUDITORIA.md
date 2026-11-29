@@ -33,7 +33,7 @@ El APK Android 1.4.0 (`versionCode` 6) implementa el detector, el guardado local
 | 17. Temas claro y oscuro | Verificado | Recorrido Playwright de AP4 en ambos temas y capturas Android. |
 | 18. Accesibilidad | Verificado para el alcance automatizado | Axe sin infracciones detectadas en teléfono y tableta, en ambos temas. Sin nueva prueba con lector físico. |
 | 19. Adaptación a tableta | Verificado | Playwright a 1280 × 800 y captura Android en formato horizontal. |
-| 20. Regresión de funcionalidades anteriores | Parcial | Suite web completa con revalidación de AP3, ZIP, PDF, concurrencia y conectividad de ficha en navegador. En Android se comprobaron arranque, proveedor de archivos, respaldo y datos. Falta repetir el catálogo completo de cámara, voz, sensor, avisos y transferencia entre equipos en el APK final. |
+| 20. Regresión de funcionalidades anteriores | Parcial | Regresión nativa de los módulos de datos, medios, gestos, menús, accesibilidad, avisos y permisos. Queda abierto el envío y recepción de una ficha con otro Android y la transcripción real en esta revisión. Consulta `REGRESION_NATIVA.md`. |
 
 ## Resultados de compilación y regresión
 
@@ -52,3 +52,7 @@ El APK Android 1.4.0 (`versionCode` 6) implementa el detector, el guardado local
 La primera compilación de referencia con Gradle sin conexión falló por falta de caché y se repitió con acceso a los repositorios de dependencias. Las primeras regresiones expusieron el contraste de los nuevos indicadores y la comparación de revisiones al refrescar. Se corrigieron sus causas y se conservaron los registros. El gesto de refresco tuvo una ejecución intermitente posterior y pasó cuatro repeticiones aisladas. Una primera instrumentación devolvió `Activity has been destroyed already`. La repetición controlada pasó dos comprobaciones. Angular advierte por módulos CommonJS `pako` y `localforage`; las compilaciones finalizaron. La sincronización está validada en emulador API 37 y durante el primer plano. La compatibilidad en Android físico o API 24 y el trabajo automático con el proceso terminado quedan fuera de esta evidencia.
 
 Consulta [cómo reproducir](REPRODUCIR.md), [las decisiones de arquitectura](ARQUITECTURA.md) y [el contenido AT4](AT4_CONTENIDO.md).
+
+## Revisión de archivos · 29 de noviembre de 2026
+
+El ZIP académico original pasó la lectura íntegra de sus 38 archivos. Sus 11 imágenes son idénticas a las evidencias originales de Android y Edge. Se cotejaron todos los fragmentos con la etiqueta local y 153 archivos del ZIP de fuentes con Git. La revisión de cierre se empaqueta aparte con las pruebas del nuevo ensayo, el inventario y los pasos actualizados. La rama y la etiqueta AP4 siguen locales.

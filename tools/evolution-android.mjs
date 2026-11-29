@@ -43,12 +43,18 @@ page.on('pageerror', error => errors.push(error.message));
 page.on('console', entry => { if (entry.type() === 'error') errors.push(entry.text()); });
 const client = await page.context().newCDPSession(page);
 const visibleLog = () => page.locator('gt-vehicle-log:not(.ion-page-hidden)');
-const menu = page.getByRole('navigation', { name: 'Navegación principal' });
+const menu = page.getByRole('navigation', { name: 'Navegación principal', includeHidden: true });
+const menuIsOpen = () => page.locator('ion-menu').evaluate(element => element.isOpen());
+page.setDefaultTimeout(12000);
 const go = async route => {
   if (new URL(page.url()).pathname === '/' + route) return;
-  if (!(await menu.isVisible())) await page.getByRole('button', { name: 'Abrir navegación' }).click();
-  await menu.locator('a[href="/' + route + '"]').click();
+  if (!(await menuIsOpen())) await page.getByRole('button', { name: 'Abrir navegación' }).click();
+  await expect.poll(menuIsOpen).toBe(true);
+  const link = menu.locator('a[href="/' + route + '"]');
+  await link.click();
   await expect(page).toHaveURL(new RegExp('/' + route + '$'));
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await expect.poll(menuIsOpen).toBe(false);
 };
 const heading = name => page.getByRole('heading', { name, exact: true });
 const button = name => page.getByRole('button', { name, exact: true });
@@ -59,7 +65,7 @@ const bounds = async node => {
   return box;
 };
 
-try {
+async function runCore() {
   await go('configuracion');
   await expect(heading('Configuración')).toBeVisible();
   if (await button('Cargar datos de presentación').count()) {
@@ -141,6 +147,109 @@ try {
   await expect(viewer.locator('output')).toHaveText('100 %');
   await viewer.getByRole('button', { name: 'Cerrar', exact: true }).click();
   console.log('Pinch Android verificó expansión y regreso a 100 %.');
+
+  if (process.argv.includes('--ap4')) {
+    await go('garaje');
+    const vehicleRow = page.locator('.ap3-record').filter({ hasText: 'Nissan Kicks 2021' });
+    if (await vehicleRow.count()) {
+      // Restaura este único registro ficticio si se interrumpió un ensayo anterior.
+      await button('Eliminar Nissan Kicks 2021').click();
+      await vehicleRow.getByRole('button', { name: 'Confirmar eliminación' }).click();
+      await expect(vehicleRow).toHaveCount(0);
+    }
+    await button('Añadir vehículo').click();
+    const vehicleEditor = page.getByRole('dialog', { name: 'Añadir vehículo' });
+    await vehicleEditor.getByLabel('Nombre').fill('Nissan Kicks 2021');
+    await vehicleEditor.getByLabel('Kilometraje').fill('65000');
+    await vehicleEditor.getByRole('button', { name: 'Guardar vehículo' }).click();
+    const addedVehicle = button('Consultar Nissan Kicks 2021');
+    await expect(addedVehicle).toBeVisible();
+    await vehicleRow.getByRole('button', { name: 'Editar', exact: true }).click();
+    const km = page.getByRole('dialog', { name: 'Editar vehículo' }).getByLabel('Kilometraje');
+    await km.press('ControlOrMeta+a');
+    await km.press('Backspace');
+    await km.fill('65100');
+    await expect(km).toHaveValue('65100');
+    await button('Guardar vehículo').click();
+    await expect(vehicleRow).toContainText('65,100 km');
+
+    await go('servicios');
+    await button('Nuevo servicio').click();
+    let editor = page.getByRole('dialog', { name: 'Nuevo servicio' });
+    await editor.locator('select[name=vehicle]').selectOption({ label: 'Nissan Kicks 2021' });
+    await editor.getByLabel('Concepto').fill('Reemplazo de filtro de habitáculo');
+    await editor.getByRole('button', { name: 'Guardar servicio' }).click();
+    const addedService = page.locator('.ap3-service-record').filter({ hasText: 'Reemplazo de filtro de habitáculo' });
+    await expect(addedService).toContainText('Nissan Kicks 2021');
+    await button('Editar Reemplazo de filtro de habitáculo').click();
+    editor = page.getByRole('dialog', { name: 'Editar servicio' });
+    await editor.getByLabel('Taller').fill('Taller del Oeste');
+    await editor.getByRole('button', { name: 'Guardar servicio' }).click();
+    await page.reload();
+    await expect(addedService).toBeVisible();
+    await button('Detalles de Reemplazo de filtro de habitáculo').click();
+    const detail = page.getByRole('dialog', { name: 'Detalle del servicio' });
+    await expect(detail).toContainText('Taller del Oeste');
+    await detail.getByRole('button', { name: 'Cerrar' }).click();
+    const serviceBox = await bounds(addedService);
+    await drag(client, { x: serviceBox.x + serviceBox.width * .80, y: serviceBox.y + serviceBox.height * .28 },
+      { x: -serviceBox.width * .58, y: 0 });
+    await expect.poll(() => addedService.evaluate(el => el.getOpenAmount())).toBeGreaterThan(20);
+    await addedService.locator('ion-item-option').click();
+    await addedService.getByRole('button', { name: 'Confirmar eliminación' }).click();
+    await expect(addedService).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.ap3-service-record')).toHaveCount(13);
+    await go('garaje');
+    await button('Eliminar Nissan Kicks 2021').click();
+    await vehicleRow.getByRole('button', { name: 'Confirmar eliminación' }).click();
+    await expect(addedVehicle).toHaveCount(0);
+    console.log('Android: alta, edición y persistencia de un vehículo y su mantenimiento; borrado del servicio por swipe y conservación de los 13 originales.');
+  }
+}
+
+try {
+  if (!process.argv.includes('--records-only')) await runCore();
+  if (process.argv.includes('--ap4') || process.argv.includes('--records-only')) {
+    for (const [route, kind, name, label, fields] of [
+      ['combustible', 'repostaje', 'Estación Los Próceres', 'Estación',
+        [['Kilometraje', '96500'], ['Litros', '32,125'], ['Importe en pesos (RD$)', '2500,50']]],
+      ['planes', 'plan', 'Revisión de frenos anual', 'Nombre del plan', [['Cada cuántos meses', '12']]],
+      ['documentos', 'documento', 'Constancia del taller', 'Nombre del documento', []],
+    ]) {
+      await go(route);
+      for (const title of [name, name + ' actualizado']) {
+        const fixture = visibleLog().locator('.workspace-card').filter({ has: heading(title) });
+        if (await fixture.count()) {
+          await fixture.getByRole('button', { name: 'Eliminar ' + title }).click();
+          await fixture.getByRole('button', { name: 'Confirmar eliminación' }).click();
+          await expect(fixture).toHaveCount(0);
+        }
+      }
+      await button('Añadir ' + kind).click();
+      const form = page.getByRole('dialog');
+      await form.getByLabel('Vehículo del registro').selectOption({ label: 'Toyota RAV4 Hybrid 2019' });
+      await form.getByLabel(label).fill(name);
+      for (const [field, value] of fields) await form.getByLabel(field).fill(value);
+      await form.getByRole('button', { name: 'Guardar ' + kind }).click();
+      await expect(heading(name)).toBeVisible();
+      await button('Editar ' + name).click();
+      const field = form.getByLabel(label);
+      await field.press('ControlOrMeta+a');
+      await field.press('Backspace');
+      await field.fill(name + ' actualizado');
+      await expect(field).toHaveValue(name + ' actualizado');
+      await form.getByRole('button', { name: 'Guardar ' + kind }).click();
+      await expect(heading(name + ' actualizado')).toBeVisible();
+      await page.reload();
+      await expect(heading(name + ' actualizado')).toBeVisible();
+      const row = visibleLog().locator('.workspace-card').filter({ hasText: name + ' actualizado' });
+      await row.getByRole('button', { name: 'Eliminar ' + name + ' actualizado' }).click();
+      await row.getByRole('button', { name: 'Confirmar eliminación' }).click();
+      await expect(row).toHaveCount(0);
+      console.log('Android: alta, edición, relectura y eliminación de ' + kind + ' vinculados al RAV4.');
+    }
+  }
 
   await go('configuracion');
   await page.getByLabel('Tema', { exact: true }).selectOption('dark');

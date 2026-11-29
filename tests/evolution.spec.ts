@@ -171,7 +171,12 @@ test('migración de AP3 conserva originales y una actualización concurrente se 
   await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
   await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await page.getByLabel('Marca').fill('Mazda');
-  await page.getByLabel('Kilometraje').fill('86000');
+  const odometer = page.getByRole('dialog').getByLabel('Kilometraje');
+  await expect(odometer).toHaveValue('85670');
+  await odometer.press('ControlOrMeta+a');
+  await odometer.press('Backspace');
+  await odometer.fill('86000');
+  await expect(odometer).toHaveValue('86000');
   await page.getByRole('button', { name: 'Guardar vehículo' }).click();
   await expect(page.getByText('86,000 km')).toBeVisible();
   await page.reload();
