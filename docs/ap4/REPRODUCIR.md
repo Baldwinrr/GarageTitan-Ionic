@@ -1,6 +1,10 @@
 # Reproducir la demostración AP4
 
-## Antes de grabar
+## Estado listo para grabar
+
+El recorrido parte de **Inicio**, con **En línea**, **0 pendientes** y el Hyundai Tucson 2021 de **69 400 km**. El receptor debe indicar un vehículo y cero mantenimientos. La ventana del emulador está a la izquierda y la página del receptor en Edge a la derecha. Al grabar, muestra primero el teléfono y cambia al receptor al final. Actualiza la página con **⌘R** para ver la fila recién guardada.
+
+## Si necesitas reabrir el entorno
 
 Abre dos ventanas de Terminal en la raíz de GarageTitan Ionic Evolución. Usa solo el AVD **GarageTitan - Celular de desarrollo**. Su identificador interno es `Medium_Phone_API_37.0`. Cierra los AVD de AP3 si estuvieran encendidos. Arranca el emulador desde la primera terminal.
 
@@ -39,7 +43,7 @@ APP=com.garagetitan.ionic.evolution
 open http://127.0.0.1:4384/
 ```
 
-Si Android aún cambia de usuario, espera a ver ID `10` y repite la apertura. Si falta la aplicación, instala el APK auditado con `"$ADB" -s "$SERIAL" install -r "output/AP4_1.4.0/GarageTitan-Ionic-1.4.0.apk"`. Hazlo solo en el celular de desarrollo. Para habilitar el mismo paquete en el usuario de grabación ejecuta `"$ADB" -s "$SERIAL" shell cmd package install-existing --user 10 "$APP"`. En **Configuración** debe estar activo **Activar laboratorio AP4**, con **Receptor disponible**. Usa el ficticio **Hyundai Tucson 2021**, de **69400 km**, y comprueba **0 pendientes**, **Vehículos (1)** y **Mantenimientos (0)** antes de grabar. Si tuviste que preparar una toma nueva, crea ese vehículo en **Mi garaje → Añadir vehículo** mientras estás en línea. El puerto reenviado enlaza la app y el receptor. Solo se sincronizan altas del laboratorio. [Vista del receptor](http://127.0.0.1:4384/).
+Si Android aún cambia de usuario, espera a ver ID `10` y repite la apertura. Si falta la aplicación, instala el APK auditado con `"$ADB" -s "$SERIAL" install -r "output/SEMANA_4_FINAL/GarageTitan-Ionic-1.4.0.apk"`. Hazlo solo en el celular de desarrollo. Para habilitar el mismo paquete en el usuario de grabación ejecuta `"$ADB" -s "$SERIAL" shell cmd package install-existing --user 10 "$APP"`. En **Configuración** debe estar activo **Activar laboratorio AP4**, con **Receptor disponible**. Usa el ficticio **Hyundai Tucson 2021**, de **69400 km**, y comprueba **0 pendientes**, **Vehículos (1)** y **Mantenimientos (0)** antes de grabar. Si tuviste que preparar una toma nueva, crea ese vehículo en **Mi garaje → Añadir vehículo** mientras estás en línea. El puerto reenviado enlaza la app y el receptor. Solo se sincronizan altas del laboratorio. [Vista del receptor](http://127.0.0.1:4384/).
 
 ## Recorrido · 3 minutos
 
@@ -68,4 +72,4 @@ En el usuario **10**, cuando la app indique **0 pendientes**, detén el receptor
 
 Para cerrar el entorno, detén el receptor con **Ctrl+C**, vuelve al propietario con `"$ADB" -s "$SERIAL" shell am switch-user 0` y cierra el emulador.
 
-El ensayo con el APK firmado confirmó el cambio Android del sistema, el mantenimiento pendiente tras cerrar y reabrir, y una fila relacionada en SQLite. Mira `evidence/ap4/cierre-nativo/toma-pendiente.png`, `toma-confirmada.png`, `toma-receptor.png` y `ensayo-release.log`. La partición de tres minutos es el guion. El ensayo técnico se hizo por etapas. El máximo del video es **4 minutos** y su nombre es `AP4_Rodriguez_Baldwin.mp4`.
+El ensayo con el APK firmado confirmó el cambio Android del sistema, el mantenimiento pendiente tras cerrar y reabrir, y una fila relacionada en SQLite. Las capturas están en `docs/ap4/evidencias/` y dentro de las tres carpetas del ZIP académico. La partición de tres minutos es el guion. El ensayo técnico se hizo por etapas. El máximo del video es **4 minutos** y su nombre es `AP4_Rodriguez_Baldwin.mp4`.

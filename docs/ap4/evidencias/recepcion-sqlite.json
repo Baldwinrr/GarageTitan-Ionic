@@ -1,0 +1,23 @@
+{
+  "motor": "SQLite",
+  "codigoVersion": 6,
+  "modoAvion": {
+    "vehiculos": 1,
+    "mantenimientos": 0,
+    "pendientesAndroid": 1
+  },
+  "reconexion": {
+    "vehiculos": 1,
+    "mantenimientos": 1,
+    "pendientesAndroid": 0,
+    "relacionVehiculoComprobada": true
+  },
+  "vehiculo": {
+    "nombre": "Hyundai Tucson 2021",
+    "km": 69400
+  },
+  "mantenimiento": {
+    "concepto": "Cambio de filtro de aire",
+    "fecha": "2026-11-29"
+  }
+}

@@ -76,3 +76,10 @@ La matriz anterior conserva la auditoría de 1.3.1. En 1.4.0 se añaden el detec
 | Avance general de la fase 1.4.0 | 57/60 | 95,0 % |
 
 Alcance verificado en Android API 37. El enlace público AP4 requiere aprobación antes de publicar la rama o etiqueta. El video, la composición visual de AT4 y la autoevaluación Moodle son tareas personales y no se cuentan como terminadas. V20 conserva estado parcial por la transferencia Connect entre dos equipos y la transcripción de esta revisión. El resto de comprobaciones de esta ronda está en [Regresión nativa AP4](docs/ap4/REGRESION_NATIVA.md). La guía y las capturas originales de la consigna no estuvieron disponibles en el conjunto revisado.
+
+
+## Semana 4 · Publicación definitiva
+
+La [matriz AP4](docs/ap4/MATRIZ.md) distingue validación específica 19/19 y regresión general 19/20. La [auditoría final](docs/ap4/AUDITORIA_FINAL_AP4.md) recoge los tres criterios técnicos de la rúbrica. V20 permanece en la evaluación general por Connect entre equipos y transcripción real.
+
+El cierre técnico de AP4 suma 49/49. El avance general de Semana 4 suma 58/61 (95,1 %), compuesto por los 49 controles técnicos, 5/5 de investigación escrita AT4 y 4/7 académicos. El video individual, la página visual AT4 en PDF y la autoevaluación Moodle siguen pendientes. La guía de grabación está en `docs/ap4/REPRODUCIR.md` y el inventario en `docs/ap4/INVENTARIO.md`.

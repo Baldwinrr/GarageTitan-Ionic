@@ -78,3 +78,12 @@ El APK firmado, el ZIP fuente etiquetado y el ZIP académico original se verific
 El resultado conserva 19/19 de implementación, 19/20 de validación, 7/7 de diseño, 4/4 de documentación y 57/60 global de la fase. El cumplimiento académico combinado queda en 3/7. V20 avanzó con la [regresión nativa](docs/ap4/REGRESION_NATIVA.md) y sigue parcial hasta completar la transferencia Connect entre equipos y la transcripción real. La publicación se mantiene en espera de autorización explícita. El video, el PDF visual AT4 y la autoevaluación siguen pendientes.
 
 La grabación usa el usuario Android secundario **GarageTitan** (ID 10) del celular de desarrollo. Se cargó un catálogo ficticio y el receptor persistió el Hyundai Tucson 2021 de 69 400 km con cero mantenimientos. Los datos del propietario y los AVD de AP3 permanecen separados. Las instrucciones están en [Reproducir AP4](docs/ap4/REPRODUCIR.md).
+
+
+### Publicación definitiva de Semana 4 · 29 de noviembre de 2026
+
+La etiqueta pública [v1.4.0](https://github.com/Baldwinrr/GarageTitan-Ionic/tree/v1.4.0) identifica `d00b7ff7b81fc4c507c346466709640a0f4a0b00`. El indicador usa verde vivo `#008f47` y rojo vivo `#e1263c` en ambos temas. El APK firmado definitivo usa ese código y tiene SHA-256 `13e69b262c98460c33079ac3f1041ca2f174b5808a255145b0f942e2a82f60dd`. La [rama AP4](https://github.com/Baldwinrr/GarageTitan-Ionic/tree/desarrollo/ap4-1.4.0) contiene documentación y capturas. La etiqueta candidata anterior quedó archivada localmente y las etiquetas y entregas previas se conservaron.
+
+El laboratorio en Android API 37 verificó el modo avión, la persistencia del mantenimiento y la recepción de una sola fila en SQLite con el APK definitivo. Para la grabación se usa el usuario secundario GarageTitan, ID 10, con un Hyundai Tucson 2021 ficticio de 69 400 km y el receptor inicial en 1 vehículo y 0 mantenimientos. El episodio de lectura de un valor grande y su preservación se detallan en la [auditoría final](docs/ap4/AUDITORIA_FINAL_AP4.md). Los nueve archivos de Semana 4 están en `output/SEMANA_4_FINAL/`.
+
+Implementación 19/19, validación AP4 19/19, diseño 7/7 y documentación AP4 4/4. La validación general conserva 19/20. Cumplimiento académico 4/7 y avance general 58/61. Quedan pendientes el video, el PDF AT4 y Moodle.

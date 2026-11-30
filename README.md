@@ -2,7 +2,7 @@
 
 ## Semana 4 · AP4
 
-GarageTitan Ionic Evolución **1.4.0** añade guardado y sincronización de altas ficticias en el laboratorio AP4. Consulta [la preparación de la demostración](docs/ap4/REPRODUCIR.md), [la arquitectura](docs/ap4/ARQUITECTURA.md) y [la matriz](docs/ap4/MATRIZ.md).
+GarageTitan Ionic Evolución **1.4.0** añade guardado y sincronización de altas ficticias en el laboratorio AP4. Consulta [la preparación de la demostración](docs/ap4/REPRODUCIR.md), [la arquitectura](docs/ap4/ARQUITECTURA.md), [la matriz](docs/ap4/MATRIZ.md) y [la auditoría final](docs/ap4/AUDITORIA_FINAL_AP4.md).
 
 
 GarageTitan es un garaje local para administrar vehículos, registrar mantenimientos y reunir sus fotografías. La versión 1.2.0 desarrolla AP3 de Programación de Dispositivos Móviles. El perfil público usa una identidad de demostración.
