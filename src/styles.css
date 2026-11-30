@@ -299,6 +299,8 @@ button:disabled { cursor: default; opacity: .65; }
 .ap4-network > span { width: .52rem; height: .52rem; background: currentColor; border-radius: 50%; }
 .ap4-network.online, .ap4-success { color: var(--primary); }
 .ap4-network.offline { color: var(--error); }
+.ap4-network.online > span { background-color: #008f47; }
+.ap4-network.offline > span { background-color: #e1263c; }
 .ap4-offline-message {
   flex-basis: 100%;
   padding: .45rem .6rem;
