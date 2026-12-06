@@ -119,3 +119,5 @@ Implementación **9/9**, validación comparable **14/15**, diseño y UX **6/7**,
 ### Publicación y revisión independiente de Unidad V
 
 El cierre de publicación identifica el APK y el ZIP fuente por sus SHA‑256. La etiqueta `v1.5.0` apunta al código productivo auditado y la rama `desarrollo/tarea5-1.5.0` incorpora documentación y una selección de 14 PNG originales. Los 129 PNG quedan disponibles en el respaldo local. Consulta [los enlaces](docs/tarea5/ENLACES_DEFINITIVOS.txt) y [el inventario](docs/tarea5/INVENTARIO_EVIDENCIAS.md). El paquete local `output/TAREA_5_1.5.0_REVISION.zip` reúne los insumos para la auditoría independiente.
+
+El acceso público a rama y etiqueta se verificó sin credenciales. El paquete de revisión pasó la comprobación de estructura ZIP y de las huellas de sus archivos. Se comprobó en Android que los dos perfiles de Tarea 5 ejecutan el APK firmado en **Mi garaje**, con el Mazda CX-5 2020 de 42,600 km en el emisor y el receptor vacío. Ambos conservan Wi-Fi habilitado, permisos concedidos y ningún grupo activo. Las capturas y el registro se guardaron localmente en `evidence/tarea5/publicacion/`.

@@ -101,3 +101,5 @@ La transferencia pasó de evidencia histórica de Ionic 1.1.0 a tres pruebas ind
 ### Publicación y paquete de revisión
 
 La etiqueta productiva corresponde a `e33c4154dc6b01b34a38316f31d68a9753c82d6e`. La rama de documentación añade el cotejo individual de la consigna reproducida, 14 capturas originales revisadas y el inventario. La publicación y el paquete de revisión se controlan con huellas y referencias propias. El informe Word, la conclusión personal y el video se conservan como requisitos académicos pendientes.
+
+Se publicaron y verificaron sin credenciales la rama y la etiqueta. Se comprobó la integridad del paquete de revisión y el estado inicial en los dos Android de Tarea 5. Las comprobaciones de publicación y preparación mantienen la base comparable de 48 criterios.

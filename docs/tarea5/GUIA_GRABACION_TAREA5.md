@@ -12,11 +12,11 @@ zsh tools/tarea5/preparar-grabacion.sh
 
 El comando arranca los perfiles de Tarea 5 si están cerrados, verifica sus nombres y el APK, restablece exclusivamente los datos de GarageTitan en esos perfiles y prepara ambas pantallas. El emisor queda en **Mi garaje** con **Mazda CX-5 2020 · 42,600 km**. El receptor queda en **Mi garaje** vacío. Los dos permisos de red quedan concedidos. Conserva separados los perfiles AP3 y AP4.
 
-Puedes iniciarlos también en Device Manager. Tras una toma, para reponer solo el receptor puedes ir a **Mi garaje → Eliminar** junto al Mazda y confirmar. Si las dos apps quedaron en estados distintos o si se editó la ficha, vuelve a ejecutar el comando.
+Puedes iniciarlos también en Device Manager. Tras una toma, asegúrate de cerrar ambas sesiones de Connect. En B, ve a **Mi garaje → Eliminar** junto al Mazda y confirma. Mantén la ficha de A si conserva el nombre y kilometraje correctos. Si se editó la ficha, vuelve a ejecutar el comando. Si el reconocimiento de pantalla de macOS falla al preparar el entorno, abre **Mi garaje** en ambos. En A, usa **Añadir vehículo** e introduce el nombre Mazda CX-5 2020 y el kilometraje `42600`. Pulsa **Guardar vehículo** y comprueba que se muestre **42,600 km**. En B, comprueba que se lea **Añade tu primer vehículo para iniciar el registro**.
 
 ## Composición en OBS
 
-Prepara las dos ventanas de Android visibles antes de empezar. Etiqueta el emisor y el receptor en la escena. Captura ambas ventanas de Android o únicamente una región de escritorio que las contenga. Mantén la zona inferior libre para los botones **Importar copia** y **Ver mi garaje**. Comprueba que el texto de ambas pantallas se pueda leer en la previsualización. La guía no requiere cámara, micrófono de los AVD ni un receptor en el Mac.
+Prepara las dos ventanas de Android visibles antes de empezar. En este Mac se creó la colección de escenas **GarageTitan Tarea 5**. El emisor está a la izquierda y el receptor a la derecha. Comprueba en OBS que ambas ventanas entren completas y el texto se lea. Si hace falta encuadrarlas, usa una fuente **Captura de Pantalla de macOS** por dispositivo, con el método **Captura de ventana**, y selecciona la ventana de cada AVD. Mantén la zona inferior libre para **Importar copia** y **Ver mi garaje**.
 
 ## Recorrido
 
@@ -24,9 +24,9 @@ Prepara las dos ventanas de Android visibles antes de empezar. Etiqueta el emiso
 |---|---|
 | **0:00–0:24** | Presenta el propósito de Connect. Muestra el **Mazda CX-5 2020 · 42,600 km** en el emisor y el garaje vacío en el receptor. |
 | **0:24–0:45** | En A, pulsa **Compartir ficha** en la tarjeta del Mazda. En B, pulsa **GarageTitan Connect → Preparar recepción**. Cuando aparezca **Equipo listo**, usa el nombre Wi-Fi Direct que muestra B. |
-| **0:45–1:15** | En A, pulsa **Buscar dispositivos** y toca la fila **Seleccionar receptor** bajo el nombre de B. En B, acepta el diálogo **Connect** o **Conectar** de Android si aparece. Después, en la app pulsa **Aceptar conexión**. |
+| **0:45–1:15** | En A, pulsa **Buscar dispositivos** y toca la fila **Seleccionar receptor** bajo el nombre de B. En el ensayo apareció `Android_05pO`. Si el nombre cambia, usa el que indique B bajo **Nombre en Wi-Fi Direct**. En B, acepta el diálogo **Connect** o **Conectar** de Android si aparece. Después, en la app pulsa **Aceptar conexión**. |
 | **1:15–1:40** | En A, confirma que se lee **Enlace directo establecido** y pulsa **Confirmar envío**. En B, muestra **Vista previa de la ficha** y señala nombre y **42,600 km**. |
-| **1:40–2:10** | En B, pulsa **Importar copia** y señala el acuse en ambos equipos. En B, pulsa **Ver mi garaje**. |
+| **1:40–2:10** | En B, pulsa **Importar copia**. En A, señala **Ficha importada en el dispositivo receptor**. En B, pulsa **Ver mi garaje**. |
 | **2:10–2:40** | Muestra el Mazda guardado en B y concluye indicando qué datos se compartieron y cómo el receptor decidió guardar una copia. |
 
 Las fases de revisión pueden adelantarse si la conexión se establece rápido. Tras **Aceptar conexión**, confirma el envío pronto, porque el receptor espera la ficha hasta **35 segundos**. Desde que se prepara el grupo hay hasta **125 segundos** para completar la negociación y el consentimiento inicial. El receptor dispone de **55 segundos** para revisar una oferta ya recibida.
