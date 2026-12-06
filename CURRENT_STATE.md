@@ -87,3 +87,31 @@ La etiqueta pública [v1.4.0](https://github.com/Baldwinrr/GarageTitan-Ionic/tre
 El laboratorio en Android API 37 verificó el modo avión, la persistencia del mantenimiento y la recepción de una sola fila en SQLite con el APK definitivo. Para la grabación se usa el usuario secundario GarageTitan, ID 10, con un Hyundai Tucson 2021 ficticio de 69 400 km y el receptor inicial en 1 vehículo y 0 mantenimientos. El episodio de lectura de un valor grande y su preservación se detallan en la [auditoría final](docs/ap4/AUDITORIA_FINAL_AP4.md). Los nueve archivos de Semana 4 están en `output/SEMANA_4_FINAL/`.
 
 Implementación 19/19, validación AP4 19/19, diseño 7/7 y documentación AP4 4/4. La validación general conserva 19/20. Cumplimiento académico 4/7 y avance general 58/61. Quedan pendientes el video, el PDF AT4 y Moodle.
+
+### Revisión visual local del celular de desarrollo · 29 de noviembre de 2026
+
+Se reprodujeron franjas sobre las tarjetas y recortes de la portada de Inicio en `Medium_Phone_API_37.0`. Aparecieron en las capturas internas de Android con ANGLE sobre Vulkan, incluso al dejar la pantalla quieta. El mismo APK firmado 1.4.0 y el mismo garaje local se reabrieron con `-gpu host -feature -Vulkan`. SurfaceFlinger informó OpenGL sobre Apple M4 y los tres recorridos de desplazamiento conservaron la portada, el título y las tarjetas completas. Se revisaron las 11 pantallas principales en claro y oscuro, el menú, el formulario de edición y el visor. También pasaron las dos pruebas Playwright AP4 de teléfono y tableta. La revisión conserva capturas de ambos renderizadores y los registros en `evidence/ap4/revision-visual/`.
+
+El acceso local `output/Abrir GarageTitan con gráficos estables.command` vuelve a abrir este celular con la configuración verificada. Mantiene el usuario activo cuando el dispositivo ya está conectado y admite `--grabacion` para abrir el usuario secundario AP4. El acceso es independiente del APK, de los perfiles académicos anteriores y de la publicación.
+
+### Grabación AP4 · verificación con formulario completo
+
+El celular estaba en el usuario propietario (ID 0), que contiene el Tucson 2019. El perfil definitivo de grabación es GarageTitan (ID 10), con un único Hyundai Tucson 2021 de 69,400 km. El APK instalado coincide con el firmado y publicado 1.4.0. Se rellenaron y verificaron los diez campos, incluido el kilometraje, con el modo avión real. El registro y su pendiente sobrevivieron al cierre. La reconexión produjo una única escritura SQLite en una copia del receptor de ensayo. Se retiró el servicio de prueba del usuario 10 y se repuso el enlace al receptor de grabación. La respuesta del receptor original quedó idéntica antes y después, con un vehículo y cero mantenimientos. Evidencia en `evidence/ap4/ensayo-formulario-completo/`.
+
+La guía local actualizada está en `output/Guía AP4 - Grabación verificada.md`. Presenta los separadores de miles y distingue las teclas requeridas por el APK publicado.
+
+La vista de grabación del receptor se abre en Edge en la URL exacta `http://127.0.0.1:4384/`. Se reprodujo HTTP 403 cuando el enlace añadió `?utm_source=chatgpt.com`. La recarga con ⌘R conservó el estado inicial visible. Con un SQLite aislado, Edge mostró el mantenimiento recién recibido después de recargar. La respuesta del receptor de grabación se conservó byte por byte. Evidencia en `evidence/ap4/receptor-edge/`.
+
+### Limpieza de almacenamiento local · 29 de noviembre de 2026
+
+El espacio libre pasó de 14,56 a 27,50 GB. Se eliminaron un AVD archivado de QA, la instantánea antigua de arranque del celular de desarrollo, el perfil temporal de Edge del laboratorio y archivos regenerables de compilación y pruebas. El celular de desarrollo quedó configurado para arranque en frío.
+
+Se conservaron los dos AVD de AP3, el celular de desarrollo, la imagen compartida de Android API 37, los APK, las fuentes, las entregas académicas y los datos de cada perfil. Se cotejaron 235 huellas SHA-256, el APK de AP4 abrió en el usuario 10 y la respuesta SQLite del receptor fue idéntica antes y después de la limpieza, con un vehículo y un mantenimiento. Los tres emuladores quedaron cerrados. Los comprobantes locales están en `evidence/ap4/limpieza/`.
+
+## GarageTitan Ionic Evolución 1.5.0 · Tarea 5, 5 de diciembre de 2026
+
+Rama local `desarrollo/tarea5-1.5.0`. APK Android 1.5.0, código 7, firmado con el certificado de AP4. El código de aplicación verificado corresponde a `e33c415`. El último estado, las instrucciones y las pruebas se detallan en [la auditoría](docs/tarea5/AUDITORIA_TAREA5.md) y [la matriz de Unidad V](docs/tarea5/MATRIZ_TAREA5.md). La etiqueta pública `v1.4.0` y las entregas previas se cotejaron y se conservaron.
+
+Connect mantiene la identidad al reenviar la ficha. En dos AVD API 37 se verificaron tres transferencias independientes, acuse y reapertura, duplicado, rechazo, desmontaje, corte, revocación y reenvío después de guardar con el emisor pausado. Se aprobaron 19 unitarias TypeScript, 1 JVM, 22 Playwright y 5 instrumentadas, con Lint limpio en ambos tipos de compilación.
+
+Implementación **9/9**, validación comparable **14/15**, diseño y UX **6/7**, documentación **6/7**, cumplimiento académico **7/10** y avance **42/48**. La matriz ampliada registra **25/26** con accesibilidad parcial. Quedan la comprobación audiovisual de TalkBack, la observación de las ventanas en OBS, la validación física complementaria, el material oficial de la consigna y el Word y video del participante. Entregables en `output/TAREA_5_1.5.0/`; evidencia original en `evidence/tarea5/`.

@@ -251,6 +251,59 @@ def rehearsal(a, b):
     mark("Datos repuestos para una nueva toma")
 
 
+def restart_sender(a, log_path):
+    a.adb("emu", "kill")
+    time.sleep(3)
+    port = a.serial.removeprefix("emulator-")
+    options = [
+        SDK / "emulator/emulator", "-avd", "GarageTitan_T5_Emisor_API37",
+        "-port", port, "-no-snapshot", "-gpu", "host", "-feature", "-Vulkan",
+        "-no-boot-anim", "-no-audio", "-scale", "0.55",
+    ]
+    with (log_path / "arranque-emisor-acuse.log").open("w") as log:
+        emulator = subprocess.Popen(options, start_new_session=True, stdin=subprocess.DEVNULL,
+                                    stdout=log, stderr=subprocess.STDOUT)
+    until = time.monotonic() + 95
+    while time.monotonic() < until:
+        if emulator.poll() is not None:
+            raise RuntimeError("El emisor no pudo volver a arrancar")
+        try:
+            if a.shell("getprop", "sys.boot_completed") == "1":
+                a.open()
+                a.garage()
+                return
+        except subprocess.CalledProcessError:
+            time.sleep(1)
+            continue
+        time.sleep(1)
+    raise RuntimeError("El emisor no completó el arranque")
+
+
+def receipt_loss(a, b):
+    prepare(a, b)
+    a.button("Compartir ficha", exact=True)
+    b.connect()
+    pair(a, b, "sin-acuse")
+    a.button("Confirmar envío", exact=True)
+    b.wait("Vista previa de la ficha")
+    try:
+        print("Emisor pausado antes de que el receptor confirme:", a.adb("emu", "avd", "pause").decode().strip(), flush=True)
+        print(a.adb("emu", "avd", "status").decode().strip(), flush=True)
+        b.button("Importar copia", exact=True)
+        b.wait(("Ficha importada", "La ficha quedó guardada"), step="guardado-sin-emisor")
+        b.button("Ver mi garaje", exact=True)
+        b.wait("Mazda CX-5 2020", step="persistencia-sin-emisor")
+    except Exception:
+        a.adb("emu", "avd", "resume")
+        raise
+    restart_sender(a, a.evidence.parent / "validacion")
+    a.wait("Mazda CX-5 2020")
+    a.button("Compartir ficha", exact=True)
+    b.connect()
+    exchange(a, b, "reenvio-sin-acuse", "Importar copia", "El receptor ya tiene esta ficha")
+    print("El receptor guardó con A pausado. Se reinició A sin recibir el acuse y el reenvío fue deduplicado.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emisor", default="emulator-5580")
@@ -262,6 +315,7 @@ def main():
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--edge-cases", action="store_true")
     parser.add_argument("--rehearsal", action="store_true")
+    parser.add_argument("--receipt-loss", action="store_true")
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)
     a = Device(args.emisor, "Emisor", args.ocr, args.evidence)
@@ -272,6 +326,9 @@ def main():
         return
     if args.rehearsal:
         rehearsal(a, b)
+        return
+    if args.receipt_loss:
+        receipt_loss(a, b)
         return
     if args.prepare_only:
         prepare(a, b)

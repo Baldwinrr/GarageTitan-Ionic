@@ -83,3 +83,17 @@ Alcance verificado en Android API 37. El enlace público AP4 requiere aprobació
 La [matriz AP4](docs/ap4/MATRIZ.md) distingue validación específica 19/19 y regresión general 19/20. La [auditoría final](docs/ap4/AUDITORIA_FINAL_AP4.md) recoge los tres criterios técnicos de la rúbrica. V20 permanece en la evaluación general por Connect entre equipos y transcripción real.
 
 El cierre técnico de AP4 suma 49/49. El avance general de Semana 4 suma 58/61 (95,1 %), compuesto por los 49 controles técnicos, 5/5 de investigación escrita AT4 y 4/7 académicos. El video individual, la página visual AT4 en PDF y la autoevaluación Moodle siguen pendientes. La guía de grabación está en `docs/ap4/REPRODUCIR.md` y el inventario en `docs/ap4/INVENTARIO.md`.
+
+### Comprobación visual adicional del celular de desarrollo
+
+Se verificó la corrección local de las franjas de Inicio con el APK firmado 1.4.0 en Android API 37. La comparación antes y después está en `evidence/ap4/revision-visual/comparacion.png`. El recorrido visual y las dos pruebas Playwright del indicador mantienen los resultados de la matriz de Semana 4. La configuración verificable se aplica mediante el acceso local de gráficos estables.
+
+### Revalidación del ensayo AP4
+
+Los diez campos del servicio se comprobaron en el APK publicado 1.4.0 y en el usuario aislado de grabación. La prueba llevó la cola de uno a cero y verificó una fila en SQLite de ensayo. El receptor definitivo y el perfil se restablecieron sin afectar los datos de los otros usuarios. La matriz de Semana 4 conserva sus numeradores y denominadores.
+
+## Tarea 5 · GarageTitan Ionic Evolución 1.5.0
+
+La [matriz de Tarea 5](docs/tarea5/MATRIZ_TAREA5.md) conserva cinco grupos y 48 puntos comparables con el diagnóstico del 4 de diciembre. Se añade el desglose de 26 controles técnicos de la intervención. Resultado **42/48 (87,5 %)**: implementación **9/9 (100 %)**, validación **14/15 (93,3 %)**, diseño y UX **6/7 (85,7 %)**, documentación **6/7 (85,7 %)** y cumplimiento académico **7/10 (70,0 %)**. El desglose técnico queda en **25/26**.
+
+La transferencia pasó de evidencia histórica de Ionic 1.1.0 a tres pruebas independientes del APK firmado 1.5.0 en Android API 37. La revisión deja comprobadas la idempotencia tras un acuse perdido, la limpieza de grupo y la recuperación tras pérdida de Wi-Fi. Pendientes de cierre: observación de OBS, comprobación completa de TalkBack, pruebas físicas complementarias, cotejo de la consigna original y cierre académico a cargo del participante. La rama queda local para revisión.

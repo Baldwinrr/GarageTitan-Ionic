@@ -10,12 +10,30 @@ apk="${1:-$raiz/output/TAREA_5_1.5.0/GarageTitan-Ionic-Evolucion-1.5.0.apk}"
 trabajo="$raiz/.cache/tarea5"
 mkdir -p "$trabajo"
 test -r "$apk"
+typeset -A seriales
+
+buscar_avd() {
+  local candidato nombre
+  for candidato in ${(f)"$("$adb" devices | awk '$1 ~ /^emulator-/ {print $1}')"}; do
+    nombre=$("$adb" -s "$candidato" emu avd name 2>/dev/null | head -1 | tr -d '\r' || true)
+    if [[ "$nombre" == "$1" ]]; then
+      printf '%s\n' "$candidato"
+      return
+    fi
+  done
+  return 0
+}
 
 for destino in Emisor:5580 Receptor:5582; do
   rol=${destino%:*}
   puerto=${destino#*:}
   serial=emulator-$puerto
   esperado="GarageTitan_T5_${rol}_API37"
+  existente=$(buscar_avd "$esperado")
+  if [[ -n "$existente" ]]; then
+    seriales[$rol]=$existente
+    continue
+  fi
   conectado=$("$adb" -s "$serial" emu avd name 2>/dev/null | head -1 | tr -d '\r' || true)
   if [[ -n "$conectado" && "$conectado" != "$esperado" ]]; then
     printf 'El puerto %s pertenece a otro AVD: %s\n' "$puerto" "$conectado" >&2
@@ -27,11 +45,11 @@ for destino in Emisor:5580 Receptor:5582; do
       -feature -Vulkan -no-boot-anim -no-audio -scale 0.55 >"$trabajo/arranque-$rol.log" 2>&1 </dev/null &
     disown
   fi
+  seriales[$rol]=$serial
 done
 
-for destino in Emisor:5580 Receptor:5582; do
-  rol=${destino%:*}
-  serial="emulator-${destino#*:}"
+for rol in Emisor Receptor; do
+  serial=${seriales[$rol]}
   arrancado=false
   for intento in {1..100}; do
     estado=$("$adb" -s "$serial" get-state 2>/dev/null || true)
@@ -51,5 +69,6 @@ done
 
 swiftc tools/tarea5/Ocr.swift -o "$trabajo/ocr"
 python3 tools/tarea5/verify-p2p.py --ocr "$trabajo/ocr" --apk "$apk" \
+  --emisor "${seriales[Emisor]}" --receptor "${seriales[Receptor]}" \
   --evidence "$trabajo/preparacion" --prepare-only
 printf 'En Mi garaje, el emisor tiene el Mazda CX-5 2020 y el receptor está vacío.\n'

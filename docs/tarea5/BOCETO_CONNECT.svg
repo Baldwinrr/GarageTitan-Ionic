@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="890" viewBox="0 0 1280 890" role="img" aria-labelledby="title desc">
+  <title id="title">GarageTitan Connect 1.5.0, recorrido de envío y recepción</title>
+  <desc id="desc">Dos columnas representan al emisor y al receptor. Tras elegir la ficha y el dispositivo, Android establece el enlace Wi-Fi Direct. El receptor acepta la conexión, inspecciona la ficha, decide importarla y entrega un acuse.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#3d7668" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .title{font:700 40px system-ui,sans-serif;fill:#153d36}
+      .role{font:700 24px system-ui,sans-serif;fill:#fff}
+      .label{font:700 22px system-ui,sans-serif;fill:#153d36}
+      .copy{font:17px system-ui,sans-serif;fill:#34544e}
+      .step{fill:#fff;stroke:#c7d7cf;stroke-width:1.5}
+      .connector{fill:none;stroke:#3d7668;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1280" height="890" fill="#f1f4ed"/>
+  <text x="64" y="70" class="title">GarageTitan Connect 1.5.0</text>
+  <text x="64" y="105" class="copy">Compartir una ficha vehicular entre dos Android por Wi-Fi Direct</text>
+  <rect x="64" y="140" width="490" height="54" rx="14" fill="#153d36"/>
+  <rect x="726" y="140" width="490" height="54" rx="14" fill="#153d36"/>
+  <text x="88" y="176" class="role">Emisor</text>
+  <text x="750" y="176" class="role">Receptor</text>
+  <g>
+    <rect x="64" y="223" width="490" height="99" rx="16" class="step"/>
+    <text x="88" y="256" class="label">Mi garaje</text>
+    <text x="88" y="283" class="copy">Mazda CX-5 2020 · 42,600 km</text>
+    <text x="88" y="306" class="copy">Compartir ficha</text>
+    <rect x="726" y="223" width="490" height="99" rx="16" class="step"/>
+    <text x="750" y="256" class="label">Recibir ficha</text>
+    <text x="750" y="287" class="copy">Preparar recepción</text>
+  </g>
+  <g>
+    <rect x="64" y="363" width="490" height="99" rx="16" class="step"/>
+    <text x="88" y="396" class="label">Datos a compartir</text>
+    <text x="88" y="426" class="copy">Buscar dispositivos · Seleccionar receptor</text>
+    <rect x="726" y="363" width="490" height="99" rx="16" class="step"/>
+    <text x="750" y="396" class="label">Equipo listo</text>
+    <text x="750" y="422" class="copy">Invitación de Android · Connect</text>
+    <text x="750" y="446" class="copy">Aceptar conexión en GarageTitan</text>
+  </g>
+  <g>
+    <rect x="64" y="503" width="490" height="99" rx="16" class="step"/>
+    <text x="88" y="536" class="label">Enlace directo establecido</text>
+    <text x="88" y="565" class="copy">Confirmar envío cuando B esté listo</text>
+    <rect x="726" y="503" width="490" height="99" rx="16" class="step"/>
+    <text x="750" y="536" class="label">Vista previa de la ficha</text>
+    <text x="750" y="562" class="copy">Comprobar nombre y odómetro</text>
+    <text x="750" y="585" class="copy">Importar copia o Rechazar ficha</text>
+  </g>
+  <g>
+    <rect x="64" y="643" width="490" height="99" rx="16" class="step"/>
+    <text x="88" y="676" class="label">Confirmación recibida</text>
+    <text x="88" y="705" class="copy">Ficha importada en el dispositivo receptor</text>
+    <rect x="726" y="643" width="490" height="99" rx="16" class="step"/>
+    <text x="750" y="676" class="label">Ficha guardada</text>
+    <text x="750" y="705" class="copy">Ver mi garaje</text>
+  </g>
+  <g class="connector">
+    <path d="M309 326v31"/><path d="M309 466v31"/><path d="M309 606v31"/>
+    <path d="M971 326v31"/><path d="M971 466v31"/><path d="M971 606v31"/>
+    <path d="M558 412h161"/><path d="M558 552h161"/><path d="M722 692H560"/>
+  </g>
+  <text x="577" y="399" class="copy">Invitación</text>
+  <text x="594" y="539" class="copy">Ficha</text>
+  <text x="601" y="679" class="copy">Acuse</text>
+  <rect x="64" y="776" width="1152" height="58" rx="14" fill="#e0ebe2"/>
+  <text x="88" y="811" class="copy">Si se pierde el acuse, se puede volver a conectar y reenviar la ficha. El receptor identifica la copia previa.</text>
+</svg>

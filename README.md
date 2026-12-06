@@ -1,5 +1,7 @@
 # GarageTitan Ionic Edition
 
+GarageTitan Ionic Evolución **1.5.0** consolida Wi-Fi Direct para compartir fichas de vehículos entre dos Android. Consulta [la arquitectura y el contenido académico](docs/tarea5/ARQUITECTURA.md), [la auditoría](docs/tarea5/AUDITORIA_TAREA5.md) y [la preparación de la grabación](docs/tarea5/GUIA_GRABACION_TAREA5.md).
+
 ## Semana 4 · AP4
 
 GarageTitan Ionic Evolución **1.4.0** añade guardado y sincronización de altas ficticias en el laboratorio AP4. Consulta [la preparación de la demostración](docs/ap4/REPRODUCIR.md), [la arquitectura](docs/ap4/ARQUITECTURA.md), [la matriz](docs/ap4/MATRIZ.md) y [la auditoría final](docs/ap4/AUDITORIA_FINAL_AP4.md).
