@@ -91,11 +91,11 @@ import { GarageStore } from '../garage.store';
               @if (!state().active || state().phase === 'empty') {
                 @if (state().phase === 'imported' && !sender()) {
                   <a class="primary-control connect-link" routerLink="/garaje">Ver mi garaje</a>
-                } @else {
-                  <button type="button" class="primary-control" [disabled]="busy()" (click)="start()">
-                    {{ sender() ? 'Buscar dispositivos' : 'Preparar recepción' }}
-                  </button>
                 }
+                <button type="button" [class]="state().phase === 'imported' && !sender() ? 'text-control' : 'primary-control'"
+                  [disabled]="busy()" (click)="start()">
+                  {{ sender() ? 'Buscar dispositivos' : 'Preparar recepción' }}
+                </button>
               }
               @if (state().phase === 'consent') {
                 <button type="button" class="primary-control" [disabled]="busy()" (click)="accept()">Aceptar conexión</button>

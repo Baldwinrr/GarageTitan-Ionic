@@ -294,6 +294,9 @@ def main():
             exchange(a, b, name, "Importar copia", "Ficha importada en el dispositivo receptor")
             b.button("Ver mi garaje", exact=True)
             b.wait("Mazda CX-5 2020", step=name + "-14-guardado")
+            if number == 1:
+                b.connect()
+                b.wait("Preparar recepción", step="nueva-recepcion-tras-importar")
             b.shell("am", "force-stop", APP)
             b.open()
             b.garage()
