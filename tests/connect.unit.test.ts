@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { importCandidate } from '../src/app/data/connect.ts';
+import { connectIdentity, importCandidate } from '../src/app/data/connect.ts';
 
 const ficha = { id: '11111111-1111-4111-8111-111111111111', name: 'Vehículo de prueba', km: 42600 };
 const copy = { ...ficha, id: `connect-${ficha.id}` };
@@ -17,8 +17,21 @@ test('rechaza IDs inválidos, controles, fichas vacías y odómetros fuera de ra
   ]) assert.throws(() => importCandidate(invalid, []));
 });
 
-test('bloquea repetición del identificador y de una ficha equivalente', () => {
+test('la misma identidad no se importa otra vez aunque cambien el nombre y el odómetro', () => {
   assert.equal(importCandidate(ficha, [copy]), null);
-  assert.equal(importCandidate(ficha, [{ id: 'local', name: 'VEHÍCULO DE PRUEBA', km: ficha.km }]), null);
-  assert.deepEqual(importCandidate(ficha, [{ id: 'local', name: ficha.name, km: 42000 }]), copy);
+  assert.equal(importCandidate({ ...ficha, name: 'Ficha actualizada', km: 48000 }, [copy]), null);
+  assert.equal(importCandidate(ficha, [ficha]), null);
+});
+
+test('vehículos distintos con el mismo nombre y odómetro mantienen sus propias fichas', () => {
+  const another = { ...ficha, id: '22222222-2222-4222-8222-222222222222' };
+  assert.deepEqual(importCandidate(ficha, [another]), copy);
+});
+
+test('los catálogos históricos y las copias importadas mantienen una identidad alternativa', () => {
+  const legacy = { id: 'mazda', name: ficha.name, km: ficha.km };
+  assert.equal(connectIdentity(legacy), undefined);
+  assert.equal(connectIdentity({ ...legacy, connectId: ficha.id }), ficha.id);
+  assert.equal(connectIdentity(copy), ficha.id);
+  assert.equal(importCandidate(ficha, [{ ...legacy, connectId: ficha.id }]), null);
 });

@@ -2,6 +2,7 @@ import type { Fuel } from '../workspace/model';
 
 export interface Vehicle {
   readonly id: string;
+  readonly connectId?: string;
   readonly name: string;
   readonly km: number;
   readonly brand?: string;

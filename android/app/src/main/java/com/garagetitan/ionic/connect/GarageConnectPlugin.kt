@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.net.wifi.WpsInfo
 import android.net.wifi.p2p.WifiP2pConfig
@@ -98,9 +99,12 @@ class GarageConnectPlugin : Plugin() {
     }
 
     @PluginMethod fun openSettings(call: PluginCall) = dispatch(call) {
-        val action = if (call.getString("section") == "location") Settings.ACTION_LOCATION_SOURCE_SETTINGS
-            else Settings.ACTION_WIFI_SETTINGS
-        activity.startActivity(Intent(action))
+        val intent = when (call.getString("section")) {
+            "app" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+            "location" -> Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+            else -> Intent(Settings.ACTION_WIFI_SETTINGS)
+        }
+        activity.startActivity(intent)
         call.resolve()
     }
 
@@ -140,7 +144,7 @@ class GarageConnectPlugin : Plugin() {
         expectedPeer = peer.deviceAddress
         partner = peer.deviceName
         ownsOperation = true
-        setPhase("connecting", "Acepta la invitación Wi-Fi Direct en el otro equipo.")
+        setPhase("connecting", "Acepta la invitación de Android en el equipo seleccionado.")
         val current = channel ?: error("Canal Wi-Fi Direct cerrado.")
         val config = WifiP2pConfig().apply {
             deviceAddress = peer.deviceAddress
@@ -208,7 +212,7 @@ class GarageConnectPlugin : Plugin() {
         require(supported()) { "Este equipo no admite Wi-Fi Direct." }
         require(wifiEnabled()) { "Activa Wi-Fi primero." }
         require(locationEnabled()) { "Activa la ubicación del sistema para el descubrimiento." }
-        require(canConnect()) { "Concede el permiso de dispositivos cercanos." }
+        require(canConnect()) { "Concede los permisos de dispositivos cercanos y red local que solicita Android." }
         val current = channel ?: manager.initialize(context, Looper.getMainLooper()) {
             channel = null
             if (role != null) terminate("disconnected", "Se cerró el servicio Wi-Fi Direct.")
@@ -222,6 +226,15 @@ class GarageConnectPlugin : Plugin() {
         ownsOperation = false
         val token = ++epoch
         setPhase(if (nextRole == "receiver") "preparing" else "searching", "Iniciando Wi-Fi Direct…")
+        monitorPrerequisites(token)
+        if (nextRole == "receiver" && Build.VERSION.SDK_INT >= 29) {
+            manager.requestDeviceInfo(current) { local ->
+                if (epoch == token && !local?.deviceName.isNullOrBlank()) {
+                    device = local.deviceName
+                    publish()
+                }
+            }
+        }
         manager.requestGroupInfo(current) { group ->
             if (epoch != token) return@requestGroupInfo
             if (group != null) terminate("error", "Ya hay otro grupo Wi-Fi Direct activo. Ciérralo desde los ajustes.")
@@ -249,6 +262,18 @@ class GarageConnectPlugin : Plugin() {
         after(token, 850) { pollGroup(token) }
     }
 
+    private fun monitorPrerequisites(token: Int) {
+        after(token, 1_000) {
+            when {
+                !canConnect() -> terminate("error", "Android retiró el permiso. Concédelo en Ajustes y vuelve a conectar.")
+                !wifiEnabled() -> terminate("disconnected", "Se desactivó Wi-Fi. Actívalo y vuelve a conectar.")
+                phase in setOf("searching", "found", "preparing") && !locationEnabled() ->
+                    terminate("error", "Activa la ubicación del sistema y vuelve a buscar.")
+                else -> monitorPrerequisites(token)
+            }
+        }
+    }
+
     private fun refreshGroup(token: Int) {
         if (!ownsOperation) return
         val current = channel ?: return
@@ -263,7 +288,7 @@ class GarageConnectPlugin : Plugin() {
                 withNetworkAccess { manager.requestGroupInfo(current) { group ->
                     if (epoch != token || group == null) return@requestGroupInfo
                     if (role == "receiver" && info.isGroupOwner) {
-                        device = group.owner.deviceName.orEmpty()
+                        group.owner.deviceName?.takeIf { it.isNotBlank() }?.let { device = it }
                         if (phase == "preparing") setPhase("ready", "Equipo listo. Acepta la invitación de Android cuando aparezca.")
                         val clients = group.clientList.toList()
                         if (clients.size > 1) {
@@ -279,7 +304,7 @@ class GarageConnectPlugin : Plugin() {
                             terminate("error", "El grupo no pertenece al equipo que seleccionaste.")
                             return@requestGroupInfo
                         }
-                        setPhase("connected", "Enlace directo establecido. Confirma cuando el receptor esté listo.")
+                        setPhase("connected", "Enlace directo establecido. Pide al receptor que pulse Aceptar conexión antes de enviar.")
                         after(token, 65_000) {
                             if (phase == "connected") terminate("timeout", "Venció la espera para confirmar el envío.")
                         }
@@ -313,10 +338,15 @@ class GarageConnectPlugin : Plugin() {
                         setPhase(outcome, text)
                         after(token, 450) { terminate(outcome, text) }
                     }.onFailure {
-                        val timedOut = it is SocketTimeoutException
-                        terminate(if (timedOut) "timeout" else "error",
-                            if (timedOut) "Se agotó el tiempo de la transferencia."
-                            else "No se pudo confirmar la transferencia. Revisa el enlace y la ficha.")
+                        when (it) {
+                            is InvalidFicha -> terminate("error", "La ficha no es válida. No se importó ningún dato.")
+                            is ReceiptMissing -> terminate("unconfirmed", "No llegó la confirmación. Puedes reconectar y reenviar la misma ficha sin duplicarla.")
+                            is ReceiptNotSent -> terminate(it.outcome, if (it.outcome == "imported")
+                                "La ficha quedó guardada. No se pudo enviar la confirmación."
+                                else "No se pudo comunicar la decisión al emisor.")
+                            is SocketTimeoutException -> terminate("timeout", "Se agotó el tiempo de la transferencia. Prepara otra recepción.")
+                            else -> terminate("error", "Se interrumpió la transferencia. Comprueba Wi-Fi y vuelve a conectar.")
+                        }
                     }
                 }
             }
@@ -345,6 +375,7 @@ class GarageConnectPlugin : Plugin() {
         val closing = channel
         val disconnect = ownsOperation
         val cancelAttempt = role == "sender" && phase == "connecting"
+        val receiptLost = role == "sender" && phase == "sending" && next == "disconnected"
         ++epoch
         session?.close()
         session = null
@@ -355,7 +386,8 @@ class GarageConnectPlugin : Plugin() {
             if (cancelAttempt) runCatching { manager.cancelConnect(closing, null) }
             if (disconnect) runCatching { manager.removeGroup(closing, null) }
         }
-        setPhase(next, text)
+        if (receiptLost) setPhase("unconfirmed", "Se perdió el enlace antes de recibir la confirmación. Reconecta y reenvía la misma ficha.")
+        else setPhase(next, text)
     }
 
     private fun peerReset() {
@@ -398,7 +430,7 @@ class GarageConnectPlugin : Plugin() {
 
     override fun handleOnResume() {
         main.removeCallbacks(closeInBackground)
-        if (receiverRegistered) publish()
+        publish()
     }
     override fun handleOnStop() { main.postDelayed(closeInBackground, 65_000) }
     override fun handleOnDestroy() {

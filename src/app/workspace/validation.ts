@@ -1,4 +1,5 @@
 import { checkDate, checkImage, label } from '../ap3/records';
+import { connectIdentifier, connectIdentity } from '../data/connect';
 import { vehicleFromInput } from '../data/vehicles';
 import { categories, documentTypes, fuels, type Workspace } from './model';
 import { today } from './rules';
@@ -63,9 +64,18 @@ export function validateWorkspace(data: Workspace, previous?: Workspace): void {
     list.push({ date: row.date, km });
     chronology.set(row.vehicleId, list);
   };
+  const connectIds = new Set<string>();
   for (const row of data.vehicles) {
     requireThat(typeof row.name === 'string' && typeof row.km === 'number', 'Ficha de vehículo inválida.');
     vehicleFromInput(row.id, row.name, String(row.km));
+    if (row.connectId !== undefined) {
+      requireThat(typeof row.connectId === 'string' && connectIdentifier.test(row.connectId), 'Identificador Connect inválido.');
+    }
+    const connectId = connectIdentity(row);
+    if (connectId) {
+      requireThat(!connectIds.has(connectId), 'Identificador Connect duplicado.');
+      connectIds.add(connectId);
+    }
     for (const value of [row.brand, row.model, row.trim, row.engine, row.plate]) optionalText(value, 64);
     optionalText(row.notes, 2000);
     optionalInteger(row.year, new Date().getFullYear() + 1, 1886);

@@ -145,6 +145,10 @@ ion-tab-button ion-label { color: var(--muted); font-size: min(.76rem, 3.85vw); 
 .connect-peers { padding: 0; margin: .6rem 0 1rem; list-style: none; display: grid; gap: .4rem; }
 .peer-control { display: grid; gap: .2rem; width: 100%; text-align: left; min-height: 48px; padding: .6rem .7rem; border: 1px solid var(--edge); border-radius: .8rem; background: var(--soft); color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
 .peer-control small { color: var(--muted); font-size: .75em; }
+.peer-control:focus-visible, .connect-panel button:focus-visible, .connect-panel a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
 .connect-link { display: inline-flex; align-items: center; vertical-align: middle; text-decoration: none; }
 .connect-panel button:disabled { opacity: .6; cursor: wait; }
 

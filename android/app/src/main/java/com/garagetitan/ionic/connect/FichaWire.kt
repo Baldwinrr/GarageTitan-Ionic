@@ -1,14 +1,19 @@
 package com.garagetitan.ionic.connect
 
 import android.util.Base64
+import android.util.JsonReader
+import android.util.JsonToken
 import org.json.JSONObject
-import org.json.JSONTokener
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.IOException
+import java.io.StringReader
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
 internal data class Ficha(val id: String, val name: String, val km: Int)
+
+internal class InvalidFicha(cause: Exception) : IOException("La ficha no cumple el protocolo", cause)
 
 internal object FichaWire {
     const val PORT = 38741
@@ -36,7 +41,19 @@ internal object FichaWire {
             .put("sha256", hash(body)))
     }
 
-    fun readOffer(input: DataInputStream): Ficha {
+    fun readOffer(input: DataInputStream): Ficha = try {
+        decodeOffer(input)
+    } catch (failure: java.net.SocketTimeoutException) {
+        throw failure
+    } catch (failure: java.io.EOFException) {
+        throw failure
+    } catch (failure: java.net.SocketException) {
+        throw failure
+    } catch (failure: Exception) {
+        throw InvalidFicha(failure)
+    }
+
+    private fun decodeOffer(input: DataInputStream): Ficha {
         val envelope = read(input)
         val id = checkHeader(envelope, "offer", setOf("payload", "sha256"))
         val encoded = envelope.get("payload") as? String ?: error("Carga inválida")
@@ -89,11 +106,29 @@ internal object FichaWire {
         return parse(ByteArray(size).also(input::readFully))
     }
 
+    private val integer = Regex("-?(0|[1-9][0-9]*)")
+
     private fun parse(bytes: ByteArray): JSONObject {
         val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
-        val tokenizer = JSONTokener(text)
-        val value = tokenizer.nextValue() as JSONObject
-        require(tokenizer.nextClean() == '\u0000')
-        return value
+        return JsonReader(StringReader(text)).use { reader ->
+            val result = JSONObject()
+            reader.beginObject()
+            while (reader.hasNext()) {
+                val name = reader.nextName()
+                require(!result.has(name)) { "Campo repetido" }
+                when (reader.peek()) {
+                    JsonToken.STRING -> result.put(name, reader.nextString())
+                    JsonToken.NUMBER -> {
+                        val value = reader.nextString()
+                        require(integer.matches(value)) { "Se esperaba un entero" }
+                        result.put(name, value.toInt())
+                    }
+                    else -> error("Tipo de campo inválido")
+                }
+            }
+            reader.endObject()
+            require(reader.peek() == JsonToken.END_DOCUMENT) { "Contenido posterior a la ficha" }
+            result
+        }
     }
 }

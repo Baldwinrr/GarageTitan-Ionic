@@ -5,7 +5,7 @@ import { type SharedVehicle } from './data/connect';
 export type Outcome = 'imported' | 'duplicate' | 'rejected';
 export type Phase = Outcome | 'idle' | 'preparing' | 'ready' | 'searching' | 'found' | 'empty' | 'connecting' |
   'consent' | 'connected' | 'awaitingOffer' | 'sending' | 'incoming' | 'resolving' |
-  'error' | 'timeout' | 'cancelled' | 'disconnected';
+  'error' | 'timeout' | 'cancelled' | 'disconnected' | 'unconfirmed';
 
 export interface ConnectState {
   readonly phase: Phase;
@@ -29,7 +29,7 @@ export const initialState: ConnectState = {
 interface GarageConnectPlugin {
   status(): Promise<ConnectState>;
   requestAccess(): Promise<ConnectState>;
-  openSettings(data: { section: 'wifi' | 'location' }): Promise<void>;
+  openSettings(data: { section: 'wifi' | 'location' | 'app' }): Promise<void>;
   discover(): Promise<void>;
   prepare(): Promise<void>;
   pair(data: { peerId: string }): Promise<void>;

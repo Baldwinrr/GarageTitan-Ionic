@@ -12,6 +12,9 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
+internal class ReceiptMissing(cause: Exception) : IOException("El emisor no recibió confirmación", cause)
+internal class ReceiptNotSent(val outcome: String, cause: IOException) : IOException("No se pudo enviar el resultado", cause)
+
 /** One approved TCP exchange. Closing the session interrupts the listener and client. */
 internal class DirectSession : Closeable {
     private val decisionReady = CountDownLatch(1)
@@ -36,8 +39,13 @@ internal class DirectSession : Closeable {
             }
             return client.use {
                 it.soTimeout = 70_000
-                FichaWire.writeOffer(DataOutputStream(it.getOutputStream()), ficha)
-                FichaWire.readResult(DataInputStream(it.getInputStream()), ficha.id)
+                try {
+                    FichaWire.writeOffer(DataOutputStream(it.getOutputStream()), ficha)
+                    FichaWire.readResult(DataInputStream(it.getInputStream()), ficha.id)
+                } catch (failure: Exception) {
+                    // Once connected, an incomplete response cannot tell us whether the copy was saved.
+                    throw ReceiptMissing(failure)
+                }
             }
         }
         throw IOException("Sesión cerrada")
@@ -58,7 +66,11 @@ internal class DirectSession : Closeable {
                     throw SocketTimeoutException("Venció la revisión de la ficha")
                 }
                 val outcome = decision ?: throw IOException("Sesión cerrada")
-                FichaWire.writeResult(DataOutputStream(client.getOutputStream()), ficha.id, outcome)
+                try {
+                    FichaWire.writeResult(DataOutputStream(client.getOutputStream()), ficha.id, outcome)
+                } catch (failure: IOException) {
+                    throw ReceiptNotSent(outcome, failure)
+                }
                 outcome
             }
         }

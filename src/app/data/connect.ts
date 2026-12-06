@@ -6,16 +6,20 @@ export interface SharedVehicle {
   readonly km: number;
 }
 
-const transferId = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
+export const connectIdentifier = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
+
+export function connectIdentity(vehicle: Vehicle): string | undefined {
+  // Imported copies keep their origin identity when they are shared again.
+  const id = vehicle.id.replace(/^connect-/, '');
+  return vehicle.connectId ?? (connectIdentifier.test(id) ? id : undefined);
+}
 
 export function importCandidate(ficha: SharedVehicle, records: readonly Vehicle[]): Vehicle | null {
-  if (!transferId.test(ficha.id) || typeof ficha.name !== 'string' || typeof ficha.km !== 'number' ||
-      !Number.isInteger(ficha.km) || /\p{Cc}/u.test(ficha.name)) {
+  if (!connectIdentifier.test(ficha.id) || typeof ficha.name !== 'string' || typeof ficha.km !== 'number' ||
+      ficha.name !== ficha.name.trim() || !Number.isInteger(ficha.km) || /\p{Cc}/u.test(ficha.name)) {
     throw new Error('La ficha recibida no es válida.');
   }
   const copy = vehicleFromInput(`connect-${ficha.id}`, ficha.name, String(ficha.km));
-  const sameLabel = (name: string) => name.normalize('NFKC').trim().toLocaleLowerCase('es');
-  const duplicate = records.some(row => row.id === copy.id ||
-    (row.km === copy.km && sameLabel(row.name) === sameLabel(copy.name)));
+  const duplicate = records.some(row => connectIdentity(row) === ficha.id);
   return duplicate ? null : copy;
 }

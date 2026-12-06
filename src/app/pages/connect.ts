@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { type PluginListenerHandle } from '@capacitor/core';
 import { IonCard, IonIcon } from '@ionic/angular/standalone';
 import { ConnectService, initialState } from '../connect.service';
-import { importCandidate, type SharedVehicle } from '../data/connect';
+import { connectIdentity, importCandidate, type SharedVehicle } from '../data/connect';
 import { Frame } from '../frame';
 import { GarageStore } from '../garage.store';
 
@@ -26,12 +26,12 @@ import { GarageStore } from '../garage.store';
         <section class="panel connect-panel" aria-labelledby="selected-title">
           <h2 id="selected-title">Datos a compartir</h2>
           <p class="connect-record">{{ vehicle.name }} <span>{{ vehicle.km | number }} km</span></p>
-          <p>Comparte solo un nombre descriptivo y el kilometraje. Usa una ficha sin nombres personales ni placas.</p>
+          <p>El receptor verá el nombre y el kilometraje. Usa un nombre descriptivo sin datos personales ni placa.</p>
         </section>
       } @else if (sender()) {
         <p class="panel notice" role="status">La ficha seleccionada ya no está disponible.</p>
       } @else {
-        <p class="connect-help">Abre Connect en este equipo. Desde el otro garaje, elige una ficha y pulsa Compartir.</p>
+        <p class="connect-help">Prepara este equipo para recibir. En el otro Android, abre Mi garaje y elige Compartir ficha.</p>
       }
 
       @if (!connection.available || (loaded() && !state().supported)) {
@@ -53,13 +53,18 @@ import { GarageStore } from '../garage.store';
           <section class="panel connect-panel" aria-labelledby="permissions-title">
             <h2 id="permissions-title">Permiso de conexión necesario</h2>
             <p>Concede el acceso que solicita Android para localizar el equipo y transmitir la ficha por la red directa.</p>
-            <button type="button" class="primary-control" [disabled]="busy()" (click)="access()">Conceder permiso</button>
+            <div class="form-actions">
+              <button type="button" class="primary-control" [disabled]="busy()" (click)="access()">Conceder permiso</button>
+              @if (localMessage()) {
+                <button type="button" class="text-control" (click)="settings('app')">Ajustes de la aplicación</button>
+              }
+            </div>
           </section>
         } @else {
           <section class="panel connect-panel" aria-labelledby="link-title">
             <h2 id="link-title">Conexión directa</h2>
-            @if (state().device && state().active) {
-              <p class="connect-detail">Este equipo <strong>{{ state().device }}</strong></p>
+            @if (state().device && state().active && !sender()) {
+              <p class="connect-detail">Nombre en Wi-Fi Direct <strong>{{ state().device }}</strong></p>
             }
             @if (state().partner && state().active) {
               <p class="connect-detail">Otro equipo <strong>{{ state().partner }}</strong></p>
@@ -69,7 +74,7 @@ import { GarageStore } from '../garage.store';
               <ul class="connect-peers" aria-label="Equipos encontrados">
                 @for (peer of state().peers; track peer.id) {
                   <li><button type="button" class="peer-control" [disabled]="busy()" (click)="pair(peer.id)">
-                    <span>{{ peer.name }}</span><small>Conectar · {{ peer.id.slice(-8) }}</small>
+                    <span>{{ peer.name }}</span><small>Seleccionar receptor</small>
                   </button></li>
                 }
               </ul>
@@ -177,8 +182,8 @@ export class ConnectPage {
     });
   }
 
-  settings(): void {
-    void this.action(() => this.connection.link.openSettings({ section: this.state().wifi ? 'location' : 'wifi' }));
+  settings(section: 'app' | 'location' | 'wifi' = this.state().wifi ? 'location' : 'wifi'): void {
+    void this.action(() => this.connection.link.openSettings({ section }));
   }
 
   start(): void {
@@ -187,8 +192,14 @@ export class ConnectPage {
       if (this.sender() && !vehicle) throw new Error('Elige una ficha guardada.');
       if (this.state().active) await this.connection.link.cancel();
       if (vehicle) {
-        const outgoing = { id: crypto.randomUUID(), name: vehicle.name, km: vehicle.km };
+        const stableId = connectIdentity(vehicle);
+        const outgoing = { id: stableId ?? crypto.randomUUID(), name: vehicle.name, km: vehicle.km };
         importCandidate(outgoing, []);
+        if (!stableId) {
+          // Existing catalog and migrated records can have non-UUID local keys.
+          await this.store.save(this.store.vehicles().map(row =>
+            row.id === vehicle.id ? { ...row, connectId: outgoing.id } : row));
+        }
         this.outgoing = outgoing;
         await this.connection.link.discover();
       } else await this.connection.link.prepare();
@@ -214,6 +225,7 @@ export class ConnectPage {
         await this.connection.link.decide({ id: offer.id, outcome: 'rejected' });
         return;
       }
+      if (!await this.store.reload()) throw new Error('No se pudo leer el garaje. La ficha no se importó.');
       const current = this.store.vehicles();
       const vehicle = importCandidate(offer, current);
       if (vehicle) await this.store.save([...current, vehicle]);
