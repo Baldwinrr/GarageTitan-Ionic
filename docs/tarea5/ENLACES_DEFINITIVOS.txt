@@ -1,0 +1,25 @@
+GarageTitan Ionic Evolución 1.5.0 · Unidad V · Tarea 5
+
+Repositorio público
+https://github.com/Baldwinrr/GarageTitan-Ionic
+
+Rama de implementación y documentación
+https://github.com/Baldwinrr/GarageTitan-Ionic/tree/desarrollo/tarea5-1.5.0
+
+Etiqueta del código productivo probado
+https://github.com/Baldwinrr/GarageTitan-Ionic/tree/v1.5.0
+Commit productivo: e33c4154dc6b01b34a38316f31d68a9753c82d6e
+
+Documentación de Unidad V
+https://github.com/Baldwinrr/GarageTitan-Ionic/tree/desarrollo/tarea5-1.5.0/docs/tarea5
+
+Inventario y capturas seleccionadas
+https://github.com/Baldwinrr/GarageTitan-Ionic/blob/desarrollo/tarea5-1.5.0/docs/tarea5/INVENTARIO_EVIDENCIAS.md
+https://github.com/Baldwinrr/GarageTitan-Ionic/tree/desarrollo/tarea5-1.5.0/docs/tarea5/evidencias
+
+APK firmado 1.5.0 local
+5e894e5eee499b452a4d07c9de9dfed4e078fc784bdf675ed9f3b715ae880032
+
+ZIP fuente local · instantánea eba80b15c6bf64d6ac2a35ac384b8991ea024478
+130ebd57a9ec35eb2a3df30c8f6b73a31978cddf7bb3b597f4daab7188a3845c
+La instantánea y la etiqueta comparten los mismos archivos productivos.

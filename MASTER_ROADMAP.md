@@ -97,3 +97,7 @@ Los diez campos del servicio se comprobaron en el APK publicado 1.4.0 y en el us
 La [matriz de Tarea 5](docs/tarea5/MATRIZ_TAREA5.md) conserva cinco grupos y 48 puntos comparables con el diagnóstico del 4 de diciembre. Se añade el desglose de 26 controles técnicos de la intervención. Resultado **42/48 (87,5 %)**: implementación **9/9 (100 %)**, validación **14/15 (93,3 %)**, diseño y UX **6/7 (85,7 %)**, documentación **6/7 (85,7 %)** y cumplimiento académico **7/10 (70,0 %)**. El desglose técnico queda en **25/26**.
 
 La transferencia pasó de evidencia histórica de Ionic 1.1.0 a tres pruebas independientes del APK firmado 1.5.0 en Android API 37. La revisión deja comprobadas la idempotencia tras un acuse perdido, la limpieza de grupo y la recuperación tras pérdida de Wi-Fi. Pendientes de cierre: observación de OBS, comprobación completa de TalkBack, pruebas físicas complementarias, cotejo de la consigna original y cierre académico a cargo del participante. La rama queda local para revisión.
+
+### Publicación y paquete de revisión
+
+La etiqueta productiva corresponde a `e33c4154dc6b01b34a38316f31d68a9753c82d6e`. La rama de documentación añade el cotejo individual de la consigna reproducida, 14 capturas originales revisadas y el inventario. La publicación y el paquete de revisión se controlan con huellas y referencias propias. El informe Word, la conclusión personal y el video se conservan como requisitos académicos pendientes.

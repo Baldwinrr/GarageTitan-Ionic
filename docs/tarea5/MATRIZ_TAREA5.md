@@ -40,17 +40,22 @@ Los números siguen el orden solicitado para esta intervención. Android 17/API 
 | Requisito transcrito | Estado | Evidencia |
 |---|---|---|
 | Investigación de las tres tecnologías | Completado | [Investigación](INVESTIGACION_TAREA5.md), guía docente y referencias primarias. |
+| Características, ventajas, desventajas y limitaciones | Completado | Apartados separados de Classic/BLE, NFC y Wi-Fi Direct en la investigación. |
 | Cuadro de seis criterios | Completado | [Cuadro comparativo](CUADRO_COMPARATIVO.md), distingue velocidades nominales y rendimiento efectivo. |
-| Descripción, objetivo, funciones y beneficios | Completado | [Arquitectura](ARQUITECTURA.md). |
+| Descripción general de GarageTitan | Completado | Perfil de la aplicación en [Arquitectura](ARQUITECTURA.md). |
+| Objetivo y beneficios | Completado | La práctica evita transcribir la ficha y conserva el control de ambos garajes. |
+| Funciones principales | Completado | Inventario funcional en [Arquitectura](ARQUITECTURA.md). |
 | Boceto actualizado | Completado | [SVG](BOCETO_CONNECT.svg) y [descripciones](BOCETO_CONNECT.md). |
 | Integración tecnológica | Completado | Wi-Fi Direct en el APK. La consigna transcrita permite una o varias tecnologías. |
 | Interacción estable | Completado en Android virtual | Tres transferencias de inicio a fin y recuperación tras corte. Pruebas físicas y observación con OBS aparte. |
-| Evidencias auténticas | Completado | Inventario de PNG, registros de red y resultados. |
+| Evidencias del diseño y funcionamiento | Completado | [Inventario de originales seleccionados](INVENTARIO_EVIDENCIAS.md) y [verificación del recorrido](evidencias/VERIFICACION.md). |
 | Word vigente con portada institucional | Pendiente | El alcance de esta fase prepara insumos. El original de la consigna, RA oficial y NRC quedan por cotejar con material institucional. |
 | Conclusión personal | Pendiente | La redactará el participante en la fase académica. |
 | Video de hasta tres minutos con enlace funcional | Pendiente | Guía y preparación técnica disponibles. El participante graba y verifica el vínculo. |
 
 Los archivos Word, PDF y video elaborados en fases anteriores conservan su identidad y revisión. Esta auditoría usa la consigna reproducida en el encargo y la guía docente disponible en Descargas.
+
+El cotejo muestra los requisitos individualmente. Para conservar la comparación histórica de 10 puntos, características, ventajas y limitaciones pertenecen al control de investigación. Descripción, objetivo, beneficios y funciones pertenecen al mismo control académico.
 
 ## Comparación con el diagnóstico del 4 de diciembre
 

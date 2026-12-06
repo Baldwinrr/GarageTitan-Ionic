@@ -4,6 +4,8 @@
 
 GarageTitan organiza vehículos, mantenimientos, costos, combustible, avisos, documentos y fotografías. El garaje trabaja con almacenamiento local y permite respaldo y restauración. Connect resuelve una necesidad puntual: entregar una ficha breve a otra instalación Android cercana, con control sobre qué se muestra y qué se guarda. Así se evita volver a escribir el nombre y el kilometraje y se mantiene cada garaje independiente.
 
+Las funciones principales son el registro y la consulta del historial de vehículos, servicios y combustible, el cálculo de gastos y consumo, el seguimiento de planes de mantenimiento, el manejo de documentos y galería, la exportación de PDF y las copias ZIP. Connect añade el intercambio selectivo de una ficha y la confirmación de su importación.
+
 | Componente | Responsabilidad | Archivo |
 |---|---|---|
 | Ionic y Angular | Acceso desde Mi garaje, roles, estado de sesión, vista previa y acciones visibles | `src/app/pages/connect.ts` |

@@ -66,3 +66,9 @@ cd android
 ```
 
 El APK de salida de Gradle se alinea y se firma con la clave local. El ZIP contiene fuentes y dependencias declaradas, y excluye claves privadas, SDK, perfiles de Android y datos de grabación. El APK de esta carpeta ya está firmado para instalar en los AVD de Tarea 5.
+
+## Cierre de publicación
+
+La etiqueta `v1.5.0` identifica el commit productivo `e33c4154dc6b01b34a38316f31d68a9753c82d6e`. La rama `desarrollo/tarea5-1.5.0` añade la documentación y 14 capturas revisadas. El ZIP fuente conserva la instantánea `eba80b15c6bf64d6ac2a35ac384b8991ea024478`. Se cotejaron 105 archivos productivos entre la etiqueta, la rama y el ZIP. El archivo `gradlew.bat` usa finales CRLF al exportar según `.gitattributes`. Los 66 activos web sincronizados coinciden con el APK firmado. La [lista de enlaces](ENLACES_DEFINITIVOS.txt) identifica ambas revisiones y sus artefactos locales.
+
+Los 14 PNG seleccionados se revisaron visualmente y se copiaron byte por byte. Solo muestran la app con datos ficticios, el diálogo de Android y nombres de equipos generados por el emulador. Las otras capturas, los registros de host, el APK firmado y el ZIP fuente permanecen disponibles localmente. El paquete de revisión para ChatGPT es un apoyo técnico independiente del Word y del video que exige la actividad.

@@ -115,3 +115,7 @@ Rama local `desarrollo/tarea5-1.5.0`. APK Android 1.5.0, código 7, firmado con 
 Connect mantiene la identidad al reenviar la ficha. En dos AVD API 37 se verificaron tres transferencias independientes, acuse y reapertura, duplicado, rechazo, desmontaje, corte, revocación y reenvío después de guardar con el emisor pausado. Se aprobaron 19 unitarias TypeScript, 1 JVM, 22 Playwright y 5 instrumentadas, con Lint limpio en ambos tipos de compilación.
 
 Implementación **9/9**, validación comparable **14/15**, diseño y UX **6/7**, documentación **6/7**, cumplimiento académico **7/10** y avance **42/48**. La matriz ampliada registra **25/26** con accesibilidad parcial. Quedan la comprobación audiovisual de TalkBack, la observación de las ventanas en OBS, la validación física complementaria, el material oficial de la consigna y el Word y video del participante. Entregables en `output/TAREA_5_1.5.0/`; evidencia original en `evidence/tarea5/`.
+
+### Publicación y revisión independiente de Unidad V
+
+El cierre de publicación identifica el APK y el ZIP fuente por sus SHA‑256. La etiqueta `v1.5.0` apunta al código productivo auditado y la rama `desarrollo/tarea5-1.5.0` incorpora documentación y una selección de 14 PNG originales. Los 129 PNG quedan disponibles en el respaldo local. Consulta [los enlaces](docs/tarea5/ENLACES_DEFINITIVOS.txt) y [el inventario](docs/tarea5/INVENTARIO_EVIDENCIAS.md). El paquete local `output/TAREA_5_1.5.0_REVISION.zip` reúne los insumos para la auditoría independiente.
