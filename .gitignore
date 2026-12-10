@@ -5,6 +5,7 @@ dist/
 output/
 evidence/
 android/.gradle/
+android/.kotlin/
 android/**/build/
 android/app/src/main/assets/public/
 android/local.properties

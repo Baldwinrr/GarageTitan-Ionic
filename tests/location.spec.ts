@@ -1,0 +1,51 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('Location usa geolocalización web, centra el mapa y evalúa una zona', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 18.47, longitude: -69.89, accuracy: 8 });
+  await page.goto('/ubicacion');
+  await expect(page.getByRole('heading', { name: 'GarageTitan Location' })).toBeVisible();
+  await page.getByRole('button', { name: 'Obtener ubicación' }).click();
+  await expect(page.getByText('18.470000°', { exact: true })).toBeVisible();
+  await expect(page.getByText('-69.890000°', { exact: true })).toBeVisible();
+  await expect(page.getByText('± 8 m', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Posición del dispositivo' })).toBeVisible();
+  await page.getByRole('button', { name: 'Centrar mapa' }).click();
+  await page.getByRole('button', { name: 'Zonas', exact: true }).click();
+  await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
+  await page.getByRole('button', { name: 'Aplicar zona' }).click();
+  await expect(page.getByText('Dentro de la zona', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Rastreo', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar rastreo' }).click();
+  await expect(page.getByText('Rastreo activo', { exact: true })).toBeVisible();
+  await context.setGeolocation({ latitude: 18.473, longitude: -69.89, accuracy: 8 });
+  await expect(page.getByText(/18.473000/)).toBeVisible();
+  await page.getByRole('button', { name: 'Zonas', exact: true }).click();
+  await expect(page.getByText('Fuera de la zona', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Rastreo', exact: true }).click();
+  await page.getByRole('button', { name: 'Detener rastreo' }).click();
+  await expect(page.getByText('Rastreo detenido', { exact: true })).toBeVisible();
+  await context.setGeolocation({ latitude: 18.477, longitude: -69.89, accuracy: 8 });
+  await expect(page.getByText(/18.473000/)).toBeVisible();
+});
+
+test('Location conserva accesibilidad, temas y ancho en teléfono y tableta', async ({ page }) => {
+  await page.goto('/ubicacion');
+  await expect(page.locator('.location-layout')).toBeVisible();
+  const axe = () => new AxeBuilder({ page }).include('.location-layout').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect((await axe()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Tema oscuro' }).click();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator('.location-layout')).toBeVisible();
+  expect((await axe()).violations).toEqual([]);
+  await page.setViewportSize({ width: 412, height: 860 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await expect(page.getByRole('button', { name: 'Sensores', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sensores', exact: true }).click();
+  await page.getByRole('button', { name: 'Iniciar lectura' }).click();
+  await expect(page.getByText('Acelerómetro no disponible')).toBeVisible({ timeout: 7000 });
+  const noOverflow = await page.locator('.location-layout').evaluate(el => el.scrollWidth <= el.clientWidth);
+  expect(noOverflow).toBe(true);
+});

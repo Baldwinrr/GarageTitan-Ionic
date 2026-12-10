@@ -1,0 +1,6 @@
+.map-panel { min-width: 0; overflow: hidden; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .7rem; padding: .55rem .8rem; }
+h2 { margin: 0; }
+.map-surface { height: clamp(17rem, 42vh, 27rem); isolation: isolate; background: var(--soft); }
+.map-notice { margin: 0; padding: .7rem .8rem; color: var(--muted); font-size: .9rem; }
+button { min-height: 44px; }

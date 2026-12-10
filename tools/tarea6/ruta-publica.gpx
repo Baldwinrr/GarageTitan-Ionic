@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GarageTitan Ionic Evolución · Tarea 6" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>Recorrido virtual de proximidad en la Zona Colonial</name>
+    <trkseg>
+      <trkpt lat="18.473760" lon="-69.883150"><time>2026-12-10T16:00:00Z</time></trkpt>
+      <trkpt lat="18.474230" lon="-69.883150"><time>2026-12-10T16:00:04Z</time></trkpt>
+      <trkpt lat="18.474700" lon="-69.883150"><time>2026-12-10T16:00:08Z</time></trkpt>
+      <trkpt lat="18.475170" lon="-69.883150"><time>2026-12-10T16:00:12Z</time></trkpt>
+      <trkpt lat="18.475640" lon="-69.883150"><time>2026-12-10T16:00:16Z</time></trkpt>
+      <trkpt lat="18.475170" lon="-69.883150"><time>2026-12-10T16:00:20Z</time></trkpt>
+      <trkpt lat="18.474700" lon="-69.883150"><time>2026-12-10T16:00:24Z</time></trkpt>
+      <trkpt lat="18.474230" lon="-69.883150"><time>2026-12-10T16:00:28Z</time></trkpt>
+      <trkpt lat="18.473760" lon="-69.883150"><time>2026-12-10T16:00:32Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

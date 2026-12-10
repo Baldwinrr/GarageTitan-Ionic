@@ -1,0 +1,145 @@
+<gt-frame>
+  <header class="hero location-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">SERVICIOS DEL DISPOSITIVO</span>
+      <h1 class="hero-title">GarageTitan Location</h1>
+      <p class="hero-caption">Consulta tu ubicación, registra un recorrido y comprueba zonas cercanas.</p>
+    </div>
+    <ion-icon class="hero-art" name="location-outline" aria-hidden="true" />
+  </header>
+
+  <nav class="location-nav" aria-label="Herramientas de ubicación y sensores">
+    @for (item of sections; track item.id) {
+      <button type="button" [attr.aria-pressed]="section() === item.id" (click)="select(item.id)">{{ item.label }}</button>
+    }
+  </nav>
+
+  <div class="location-layout" [class.with-map]="section() !== 'motion'">
+    <div class="controls">
+      @if (section() !== 'motion' && gps.issue(); as issue) {
+        <section class="location-notice" role="alert">
+          <strong>{{ issue.title }}</strong><p>{{ issue.message }}</p>
+          <button type="button" class="text-control" (click)="recovery()">
+            @switch (issue.recovery) {
+              @case ('app-settings') { {{ settings.available ? 'Abrir ajustes de la aplicación' : 'Volver a intentar' }} }
+              @case ('location-settings') { {{ settings.available ? 'Abrir ajustes de ubicación' : 'Volver a intentar' }} }
+              @case ('permission') { Permitir acceso a la ubicación }
+              @default { Volver a intentar }
+            }
+          </button>
+          @if (actionError()) { <p>{{ actionError() }}</p> }
+        </section>
+      }
+      @switch (section()) {
+        @case ('position') {
+          <section class="panel location-card" aria-label="Ubicación actual">
+            <header><h2>Ubicación actual</h2>
+              <span class="location-chip" role="status">{{ gps.loading() ? 'Buscando' : gps.fresh() ? 'Disponible' : 'Sin lectura actual' }}</span>
+            </header>
+            @if (gps.sample(); as sample) {
+              @if (!gps.fresh()) { <p><strong>Última ubicación conocida.</strong> Hace {{ (gps.now() - sample.timestamp) / 1000 | number:'1.0-0' }} s.</p> }
+              <dl class="location-stats">
+                <div><dt>Latitud</dt><dd>{{ sample.latitude | number:'1.6-6' }}°</dd></div>
+                <div><dt>Longitud</dt><dd>{{ sample.longitude | number:'1.6-6' }}°</dd></div>
+                <div><dt>Precisión</dt><dd>± {{ sample.accuracy | number:'1.0-1' }} m</dd></div>
+              </dl>
+              <p class="location-detail">
+                {{ gps.permission() === 'approximate' ? 'Permiso aproximado' : gps.permission() === 'precise' ? 'Permiso preciso' : gps.permission() === 'browser' ? 'Proporcionada por el navegador' : 'Permiso sin confirmar' }}
+                · <time>{{ sample.timestamp | date:'d MMM y · HH:mm:ss' }}</time>
+              </p>
+            } @else {
+              <p>Usa la ubicación de este dispositivo para ver sus coordenadas y su precisión en el mapa.</p>
+            }
+            <button class="primary-control" type="button" [disabled]="gps.loading() || gps.tracking() !== 'idle'" (click)="gps.locate()">
+              {{ gps.loading() ? 'Obteniendo ubicación…' : gps.sample() ? 'Actualizar ubicación' : 'Obtener ubicación' }}
+            </button>
+          </section>
+        }
+        @case ('tracking') {
+          <section class="panel location-card" aria-label="Rastreo en primer plano">
+            <header><h2>Rastreo en primer plano</h2>
+              <span class="location-chip" role="status">
+                @switch (gps.tracking()) {
+                  @case ('starting') { Iniciando }
+                  @case ('active') { Rastreo activo }
+                  @case ('stopping') { Deteniendo }
+                  @default { {{ gps.stopped() ? 'Rastreo detenido' : 'En espera' }} }
+                }
+              </span>
+            </header>
+            <p>El recorrido se actualiza mientras este módulo está abierto.</p>
+            <dl class="location-stats">
+              <div><dt>Muestras</dt><dd>{{ gps.samples() }}</dd></div>
+              <div><dt>Distancia</dt><dd>{{ gps.distance() | number:'1.0-1' }} m</dd></div>
+              <div><dt>Tiempo</dt><dd>{{ elapsed() }}</dd></div>
+            </dl>
+            @if (gps.sample(); as sample) {
+              <p class="location-detail">{{ gps.fresh() ? 'Posición' : 'Última posición conocida' }}
+                {{ sample.latitude | number:'1.6-6' }}°, {{ sample.longitude | number:'1.6-6' }}° · ± {{ sample.accuracy | number:'1.0-1' }} m
+              </p>
+            }
+            @if (gps.tracking() === 'idle') {
+              <button class="primary-control" type="button" [disabled]="gps.loading()" (click)="gps.start()">Iniciar rastreo</button>
+            } @else {
+              <button class="primary-control" type="button" [disabled]="gps.tracking() === 'stopping'" (click)="gps.stop()">Detener rastreo</button>
+            }
+          </section>
+        }
+        @case ('zone') {
+          <section class="panel location-card" aria-label="Zona de proximidad">
+            <header><h2>Zona de proximidad</h2></header>
+            @if (gps.zoneState(); as result) {
+              <p role="status"><strong>{{ result.inside ? 'Dentro de la zona' : 'Fuera de la zona' }}</strong> · {{ result.distance | number:'1.0-1' }} m al centro</p>
+              @if (result.uncertain) { <p class="location-notice" role="status">Cerca del límite. Espera una lectura más precisa para confirmar la transición.</p> }
+              @if (gps.transition()) { <p role="status">{{ gps.transition() }}</p> }
+            } @else if (gps.zone()) {
+              <p>Zona de {{ gps.zone()?.radius | number:'1.0-1' }} m. Obtén una ubicación actual para evaluar la distancia.</p>
+            }
+            <form novalidate (submit)="saveZone($event)">
+              <label for="zone-radius">Radio (m)</label>
+              <input id="zone-radius" type="number" min="1" max="100000" inputmode="decimal" [value]="radiusDraft()" (input)="radiusDraft.set($any($event.target).value)" />
+              @if (centerDraft(); as point) { <p class="location-detail">Centro {{ point.latitude | number:'1.6-6' }}°, {{ point.longitude | number:'1.6-6' }}°</p> }
+              <div class="location-actions">
+                <button type="button" class="text-control" [disabled]="!gps.fresh()" (click)="setCenter(gps.sample()!)">Usar mi ubicación</button>
+                <button type="button" class="text-control" [attr.aria-pressed]="picking()" (click)="picking.set(!picking())">{{ picking() ? 'Cancelar selección' : 'Elegir en el mapa' }}</button>
+                <button type="submit" class="primary-control">Aplicar zona</button>
+              </div>
+              @if (zoneError()) { <p class="location-notice" role="alert">{{ zoneError() }}</p> }
+            </form>
+          </section>
+        }
+        @case ('motion') {
+          <section class="panel location-card" aria-label="Acelerómetro del dispositivo">
+            <header><h2>Acelerómetro</h2>
+              <span class="location-chip" role="status">
+                @switch (motion.state()) {
+                  @case ('waiting') { Esperando lecturas }
+                  @case ('active') { Lectura activa }
+                  @case ('unavailable') { Acelerómetro no disponible }
+                  @default { Lectura detenida }
+                }
+              </span>
+            </header>
+            <p>Observa cómo cambia el movimiento del teléfono en los tres ejes. Los valores se expresan en m/s².</p>
+            @if (motion.data(); as sample) {
+              <dl class="location-stats" aria-label="Lecturas del acelerómetro">
+                <div><dt>Eje X</dt><dd>{{ sample.x | number:'1.2-2' }}</dd></div>
+                <div><dt>Eje Y</dt><dd>{{ sample.y | number:'1.2-2' }}</dd></div>
+                <div><dt>Eje Z</dt><dd>{{ sample.z | number:'1.2-2' }}</dd></div>
+              </dl>
+              <p class="location-detail">{{ sample.gravity ? 'Incluye gravedad' : 'Aceleración lineal, sin gravedad' }}</p>
+            }
+            @if (motion.state() === 'active' || motion.state() === 'waiting') {
+              <button class="primary-control" type="button" (click)="motion.stop()">Detener lectura</button>
+            } @else {
+              <button class="primary-control" type="button" (click)="motion.start()">Iniciar lectura</button>
+            }
+          </section>
+        }
+      }
+    </div>
+    @if (section() !== 'motion') {
+      <gt-location-map [position]="gps.fresh() ? gps.sample() : null" [route]="gps.points()" [zone]="gps.zone()" [picking]="picking()" (picked)="setCenter($event)" />
+    }
+  </div>
+</gt-frame>

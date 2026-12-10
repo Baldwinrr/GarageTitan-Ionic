@@ -45,6 +45,7 @@ export class Navigation {
     { path: '/documentos', label: 'Documentos', icon: 'document-text-outline' },
     { path: '/galeria', label: 'Galería', icon: 'images-outline' },
     { path: '/connect', label: 'GarageTitan Connect', icon: 'wifi-outline' },
+    { path: '/ubicacion', label: 'GarageTitan Location', icon: 'location-outline' },
     { path: '/configuracion', label: 'Configuración', icon: 'settings-outline' },
     { path: '/tabs/perfil', label: 'Perfil académico', icon: 'school-outline' },
   ];

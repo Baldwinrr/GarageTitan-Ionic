@@ -1,0 +1,25 @@
+.location-hero h1 { margin-block-start: .15rem; }
+.location-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.1rem, 1fr)); gap: .25rem; margin-block: .9rem; border-radius: .95rem; background: var(--soft); padding: .25rem; }
+.location-nav button { min-height: 46px; padding: .5rem .28rem; border: 1px solid transparent; border-radius: .74rem; background: transparent; color: var(--ink); font: inherit; font-size: .86rem; font-weight: 660; cursor: pointer; overflow-wrap: anywhere; }
+.location-nav button[aria-pressed=true] { background: var(--paper); color: var(--primary); border-color: var(--edge); box-shadow: var(--shadow); }
+.location-layout, .controls { display: grid; gap: .75rem; align-items: start; min-width: 0; }
+.location-card { padding: .8rem; min-width: 0; }
+.location-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .6rem; }
+.location-card h2 { margin: 0; font-size: 1.08rem; }
+.location-card p { font-size: .89rem; line-height: 1.45; margin: .55rem 0; }
+.location-chip { display: inline-block; background: var(--tint); color: var(--primary); padding: .33rem .55rem; border-radius: .8rem; font-size: .76rem; font-weight: 690; }
+.location-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: .45rem; margin: .8rem 0; }
+.location-stats div { padding: .55rem; border-radius: .7rem; background: var(--soft); min-width: 0; }
+.location-stats dt { color: var(--muted); font-size: .76rem; }
+.location-stats dd { margin: .19rem 0 0; font-weight: 740; font-size: .95rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.location-detail { color: var(--muted); }
+.location-notice { border-radius: .85rem; background: var(--error-surface); padding: .65rem .8rem; color: var(--error); }
+.location-notice p { margin: .38rem 0; }
+form { display: grid; gap: .35rem; margin-block: .75rem .1rem; }
+label { font-size: .86rem; font-weight: 700; }
+input { min-height: 46px; min-width: 0; width: min(100%, 14rem); background: var(--soft); color: var(--ink); border: 1px solid var(--edge); border-radius: .67rem; padding: .4rem .7rem; font: inherit; }
+.location-actions { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.location-layout button { margin: 0; min-height: 46px; }
+@media (min-width: 58rem) {
+  .location-layout.with-map { grid-template-columns: minmax(17rem, .85fr) minmax(19rem, 1.15fr); }
+}

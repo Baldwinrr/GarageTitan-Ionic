@@ -2,6 +2,10 @@
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
+@import "leaflet/dist/leaflet.css";
+
+.gt-location-pin { border-radius: 50%; background: #006c64; border: 3px solid white; box-shadow: 0 1px 5px #0009; }
+.leaflet-container .leaflet-control-attribution { font-size: 12px; }
 
 :root {
   color-scheme: light;
