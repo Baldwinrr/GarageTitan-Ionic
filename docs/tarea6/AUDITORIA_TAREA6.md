@@ -26,7 +26,6 @@ No están completados el video definitivo, el informe académico, la publicació
 ## Lectura recomendada
 
 - [Matriz con los 54 controles](MATRIZ_TAREA6.md)
-- [Pruebas Android y regresiones](VALIDACION_ANDROID.md)
-- [Arquitectura y privacidad](ARQUITECTURA.md)
+- [Desarrollo, arquitectura y privacidad](DESARROLLO_TAREA6.md)
 - [Flujo de grabación](GUIA_DEMOSTRACION_TAREA6.md)
-- [Evidencias originales](INVENTARIO_EVIDENCIAS.md)
+- Las capturas originales están en `Capturas/` y los resultados comprobables, en `Registros/` del paquete local.

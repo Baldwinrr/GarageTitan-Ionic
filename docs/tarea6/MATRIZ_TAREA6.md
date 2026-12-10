@@ -24,13 +24,13 @@ Se mantienen los seis controles de implementación, los 28 de validación, los s
 | V09 | Inicio watchPosition | 09, proveedor Android activo | Aprobado |
 | V10 | Múltiples muestras | 10, `rastreo-nativo.log` | Aprobado |
 | V11 | Marcador y ruta | 10–11, cambio de posición y polilínea | Aprobado |
-| V12 | Detención | 14 en registros, observador retirado y contador fijo | Aprobado |
+| V12 | Detención | `rastreo-nativo.log`, observador retirado y contador fijo | Aprobado |
 | V13 | Liberación de observadores | Inicio y detención inmediatos, y vuelta a Inicio con registro vacío | Aprobado |
 | V14 | Permisos y revocación | Diálogo, denegación, precisa, aproximada por proveedor Android de prueba, `USER_FIXED` y revocación durante rastreo | Aprobado |
 | V15 | Ubicación apagada | 15 y recuperación de una lectura | Aprobado |
 | V16 | Ausencia de posición o timeout | 04, timeout del proveedor Android | Aprobado |
 | V17 | Precisión insuficiente | Advertencia cerca del límite con la señal virtual y prueba unitaria | Aprobado |
-| V18 | Mapa sin internet | 16, red de Android desactivada y restablecida | Aprobado |
+| V18 | Mapa sin internet | `errores-nativos.log`, red de Android desactivada y restablecida | Aprobado |
 | V19 | Haversine | Unitarias de referencias, entradas inválidas y antimeridiano | Aprobado |
 | V20 | Dentro | 08, 0 m al centro | Aprobado |
 | V21 | Fuera | 12, 209,1 m a centro de radio 150 m | Aprobado |
