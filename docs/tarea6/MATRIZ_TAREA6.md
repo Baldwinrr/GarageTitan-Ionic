@@ -18,9 +18,9 @@ Se mantienen los seis controles de implementación, los 28 de validación, los s
 | V03 | Precisión y hora | 05, ±5 m y fecha | Aprobado |
 | V04 | Actualización manual | Repetición real con Android y captura 05 | Aprobado |
 | V05 | Leaflet | 06, teselas reales en WebView | Aprobado |
-| V06 | Marcador y precisión | 06, 07, 11 | Aprobado |
-| V07 | Desplazamiento, zoom y centrado | 06–07 y recorrido Playwright | Aprobado |
-| V08 | Atribución | © OpenStreetMap visible en 06–07 y 11 | Aprobado |
+| V06 | Marcador y precisión | 06 y 11 | Aprobado |
+| V07 | Desplazamiento, zoom y centrado | 06, prueba de zoom en Android y recorrido Playwright | Aprobado |
+| V08 | Atribución | © OpenStreetMap visible en 06 y 11 | Aprobado |
 | V09 | Inicio watchPosition | 09, proveedor Android activo | Aprobado |
 | V10 | Múltiples muestras | 10, `rastreo-nativo.log` | Aprobado |
 | V11 | Marcador y ruta | 10–11, cambio de posición y polilínea | Aprobado |
@@ -46,7 +46,7 @@ Se mantienen los seis controles de implementación, los 28 de validación, los s
 |---|---|---|
 | A1 | ZIP completo de fuentes compilables | Preparado |
 | A2 | Publicación o acceso al profesor para Tarea 6 | Pendiente de autorización |
-| A3 | Mínimo seis capturas auténticas | Preparadas 18, en resolución original |
+| A3 | Mínimo seis capturas auténticas | Preparadas 14, en resolución original |
 | A4 | Video definitivo de 2–3 minutos | Pendiente |
 | A5 | Word o PDF académico | Pendiente |
 | A6 | Portada y datos oficiales | Pendientes guía, RA y NRC de la Unidad VI |

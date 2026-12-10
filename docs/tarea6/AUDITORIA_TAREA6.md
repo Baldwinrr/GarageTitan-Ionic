@@ -17,7 +17,7 @@
 
 ## Entregables y limitaciones
 
-La carpeta `output/TAREA_6_1.6.0/` contiene el APK 1.6.0 firmado, el ZIP de código fuente, 18 capturas originales, los registros y los documentos técnicos. `SHA256SUMS.txt` permite cotejar los archivos. El ZIP de revisión suma esos elementos y permite consultar la evidencia sin abrir el repositorio.
+La carpeta `output/TAREA_6_1.6.0/` contiene el APK firmado, el ZIP reconstruible del código fuente, 14 capturas originales y los registros técnicos. `SHA256SUMS.txt` cubre la entrega. Se reprodujo la compilación desde el ZIP extraído y sus 71 activos Angular coincidieron con el APK. El ensayo se registró por etapas y duró 160,0 s.
 
 La APK está firmada con el certificado de desarrollo empleado para 1.5.0. Las pruebas de ubicación y movimiento usan señales virtuales del sistema Android. Las validaciones físicas, la ejecución en una API anterior a 37 y una comprobación auditiva completa con TalkBack quedan pendientes. El ensayo de dictado comprobó la disponibilidad reportada del modelo es-ES y encontró que el dispositivo no lo tenía instalado. No se certifica una nueva transcripción hablada. Parking persistente y giroscopio quedaron fuera al priorizar el alcance obligatorio.
 
@@ -28,5 +28,5 @@ No están completados el video definitivo, el informe académico, la publicació
 - [Matriz con los 54 controles](MATRIZ_TAREA6.md)
 - [Pruebas Android y regresiones](VALIDACION_ANDROID.md)
 - [Arquitectura y privacidad](ARQUITECTURA.md)
-- [Flujo de grabación](GUIA_GRABACION_TAREA6.md)
+- [Flujo de grabación](GUIA_DEMOSTRACION_TAREA6.md)
 - [Evidencias originales](INVENTARIO_EVIDENCIAS.md)
